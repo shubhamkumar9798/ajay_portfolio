@@ -1,69 +1,1160 @@
-import Image from "next/image";
+'use client'
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Play,
+  X,
+  ArrowUpRight,
+  Mail,
+  Phone,
+  Maximize2,
+  Eye,
+  Clock,
+  MoveHorizontal,
+  MessageCircle
+} from 'lucide-react';
+const Instagram = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
+// ============================================================================
+// DATA & CONTENT FOR AJAY
+// ============================================================================
 
-export default function Home() {
+// Replace with '/ajay-cutout.png' if hosting locally in Next.js /public
+const AJAY_CUTOUT_IMG = 'watermarked_img_4877903421730243112.png';
+
+const EDIT_PROJECTS = [
+  {
+    id: 1,
+    title: 'NOCTURNE — AUTOMOTIVE COMMERCIAL',
+    category: 'Commercial',
+    duration: '01:15',
+    software: 'DaVinci Resolve',
+    client: 'Apex Motors',
+    year: '2026',
+    fps: '24 FPS • Anamorphic',
+    thumbnail:
+      'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
+    description:
+      'High-octane night commercial with speed-ramped tracking shots, custom sound risers, and a moody teal-amber film grade.'
+  },
+  {
+    id: 2,
+    title: 'KALA — INDIE HIP-HOP MUSIC VIDEO',
+    category: 'Music Video',
+    duration: '03:42',
+    software: 'Premiere Pro + AE',
+    client: 'Independent Release',
+    year: '2026',
+    fps: '24 FPS • 16mm Grain',
+    thumbnail:
+      'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80',
+    description:
+      'Rhythmic match-cuts, rotoscoped neon overlays, and whip-pan transitions synced to heavy 808 beats.'
+  },
+  {
+    id: 3,
+    title: 'HIMALAYAN SOLITUDE — TRAVEL FILM',
+    category: 'Commercial',
+    duration: '02:30',
+    software: 'DaVinci Resolve',
+    client: 'Nomad Expeditions',
+    year: '2025',
+    fps: '60 FPS -> 24 FPS',
+    thumbnail:
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+    description:
+      'Atmospheric documentary short blending foley ambience, drone hyperlapses, and Kodak 2383 film emulation.'
+  },
+  {
+    id: 4,
+    title: 'KINETIC STREETWEAR DROP REEL',
+    category: 'Reels',
+    duration: '00:45',
+    software: 'Premiere Pro',
+    client: 'Verve Apparel',
+    year: '2026',
+    fps: '30 FPS • Vertical 9:16',
+    thumbnail:
+      'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=80',
+    description:
+      'Fast-paced retention edit built for social reach with kinetic type, frame-holds, and crisp CRT textures.'
+  },
+  {
+    id: 5,
+    title: 'MIDNIGHT ESPRESSO — BRAND STORY',
+    category: 'Commercial',
+    duration: '01:05',
+    software: 'DaVinci Resolve',
+    client: 'Roast & Ritual',
+    year: '2025',
+    fps: '24 FPS • Macro Lenses',
+    thumbnail:
+      'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80',
+    description:
+      'Sensory macro storytelling driven by ASMR audio layering, warm tungsten contrast, and seamless match-dissolves.'
+  },
+  {
+    id: 6,
+    title: 'AFTERHOURS — CYBERPUNK VISUALIZER',
+    category: 'Reels',
+    duration: '00:58',
+    software: 'After Effects + Pr',
+    client: 'SynthWave Collective',
+    year: '2026',
+    fps: '24 FPS • Halation VFX',
+    thumbnail:
+      'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
+    description:
+      'Experimental visual cut combining optical-flow time-warping, chromatic aberration, and custom halation glow.'
+  }
+];
+
+const COLOR_GRADES = [
+  {
+    id: 1,
+    title: 'KODAK 2383 PRINT EMULATION',
+    camera: 'Sony FX3 • S-Log3',
+    lut: 'Custom Node Tree + Halation',
+    image:
+      'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1200&q=80',
+    gradeFilter: 'contrast(1.32) saturate(1.45) brightness(0.95) sepia(0.14) hue-rotate(-6deg)'
+  },
+  {
+    id: 2,
+    title: 'NIGHT NEON — CYBER CONTRAST',
+    camera: 'RED Komodo 6K • R3D RAW',
+    lut: 'Teal & Crimson Split-Tone',
+    image:
+      'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=80',
+    gradeFilter: 'contrast(1.38) saturate(1.6) brightness(0.92) hue-rotate(8deg)'
+  },
+  {
+    id: 3,
+    title: 'MOODY COMMERCIAL — DEEP SHADOWS',
+    camera: 'Blackmagic 6K Pro • BRAW',
+    lut: 'Bleach Bypass + Skin Qualifier',
+    image:
+      'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1200&q=80',
+    gradeFilter: 'contrast(1.4) saturate(1.25) brightness(0.9) sepia(0.18)'
+  },
+  {
+    id: 4,
+    title: 'GOLDEN HOUR — WARM ANAMORPHIC',
+    camera: 'Sony A7S III • S-Log3',
+    lut: 'Amber Highlight Roll-Off',
+    image:
+      'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80',
+    gradeFilter: 'contrast(1.28) saturate(1.5) brightness(1.02) sepia(0.22) hue-rotate(-10deg)'
+  }
+];
+
+const THUMBNAILS = [
+  {
+    id: 1,
+    title: 'HOW I COLOR GRADE IN DAVINCI RESOLVE',
+    views: '420K VIEWS',
+    ctr: '14.2% CTR',
+    tag: 'TUTORIAL',
+    image:
+      'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    id: 2,
+    title: 'INSIDE A DREAM FILMMAKING SETUP',
+    views: '890K VIEWS',
+    ctr: '16.8% CTR',
+    tag: 'GEAR BREAKDOWN',
+    image:
+      'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    id: 3,
+    title: '24 HOURS EDITING A VIRAL DOCUMENTARY',
+    views: '1.2M VIEWS',
+    ctr: '15.4% CTR',
+    tag: 'CHALLENGE',
+    image:
+      'https://images.unsplash.com/photo-1535016120720-40c646be5580?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    id: 4,
+    title: 'WHY YOUR REELS LOOK AMATEUR (FIX THIS)',
+    views: '310K VIEWS',
+    ctr: '13.9% CTR',
+    tag: 'RETENTION',
+    image:
+      'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    id: 5,
+    title: 'SOUND DESIGN SECRETS NOBODY TELLS YOU',
+    views: '540K VIEWS',
+    ctr: '14.7% CTR',
+    tag: 'AUDIO FX',
+    image:
+      'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    id: 6,
+    title: 'CINEMATIC TRANSITIONS PACK BREAKDOWN',
+    views: '675K VIEWS',
+    ctr: '15.1% CTR',
+    tag: 'VFX / WORKFLOW',
+    image:
+      'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=900&q=80'
+  }
+];
+
+const POLAROIDS = [
+  {
+    id: 1,
+    image:
+      'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=800&q=80',
+    quote: '"You can\'t compete with someone who is having fun."',
+    author: '— 03:14 AM Timeline Session',
+    tilt: '-rotate-3'
+  },
+  {
+    id: 2,
+    image:
+      'https://images.unsplash.com/photo-1587614382346-4ec70e388b28?auto=format&fit=crop&w=800&q=80',
+    quote: '"Pacing is invisible until it makes your heart race."',
+    author: '— DaVinci Node Tree',
+    tilt: 'rotate-2'
+  },
+  {
+    id: 3,
+    image:
+      'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80',
+    quote: '"Every frame deserves a reason to stay on screen."',
+    author: '— Dual Monitor Rig',
+    tilt: '-rotate-2'
+  }
+];
+
+// ============================================================================
+// REUSABLE TACTILE BRUTALIST COMPONENTS
+// ============================================================================
+
+const TornPaperDivider = ({ topColor = '#F2F2F2', bottomColor = '#0D0D0D', flip = false }) => (
+  <div
+    className="relative w-full overflow-hidden leading-none select-none pointer-events-none"
+    style={{ backgroundColor: topColor, transform: flip ? 'scaleX(-1)' : 'none' }}
+  >
+    <svg
+      viewBox="0 0 1440 72"
+      preserveAspectRatio="none"
+      className="block w-full h-10 sm:h-14 md:h-16"
+    >
+      <path
+        d="M0,28 L42,22 L78,36 L124,18 L168,31 L215,14 L264,34 L310,20 L358,39 L405,16 L452,29 L498,12 L546,35 L595,21 L642,38 L690,15 L738,30 L785,17 L834,37 L880,19 L928,33 L976,13 L1024,35 L1072,22 L1118,40 L1166,18 L1214,31 L1262,15 L1310,34 L1358,20 L1404,32 L1440,24 L1440,72 L0,72 Z"
+        fill={bottomColor}
+      />
+    </svg>
+  </div>
+);
+
+const MarqueeStrip = ({
+  items = [
+    'PREMIERE PRO',
+    'DAVINCI RESOLVE',
+    'COLOR GRADING',
+    'CINEMATIC EDITS',
+    'SOUND DESIGN',
+    'INDIAN & INTERNATIONAL CLIENTS'
+  ],
+  reverse = false,
+  accentRed = false
+}) => {
+  const repeated = [...items, ...items, ...items, ...items];
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div
+      className={`w-full overflow-hidden border-y-2 border-[#0D0D0D] py-2.5 select-none ${
+        accentRed ? 'bg-[#FF0015] text-white' : 'bg-[#0D0D0D] text-white'
+      }`}
+    >
+      <div
+        className={`flex w-max items-center gap-4 sm:gap-6 whitespace-nowrap font-display text-[11px] sm:text-sm font-extrabold tracking-widest uppercase ${
+          reverse ? 'animate-marquee-reverse' : 'animate-marquee'
+        }`}
+      >
+        {repeated.map((text, idx) => (
+          <span key={idx} className="inline-flex items-center gap-4 sm:gap-6">
+            <span>{text}</span>
+            <span className={accentRed ? 'text-[#0D0D0D]' : 'text-[#FF0015]'}>✦ ✚ ✦</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const ViewfinderHeader = ({ title, subtitle, lightText = true }) => (
+  <div className="relative mx-auto max-w-4xl px-6 py-8 sm:py-10 text-center">
+    <span
+      className={`absolute top-0 left-0 sm:left-6 h-6 w-6 sm:h-8 sm:w-8 border-t-4 border-l-4 ${
+        lightText ? 'border-white' : 'border-[#0D0D0D]'
+      }`}
+    />
+    <span
+      className={`absolute top-0 right-0 sm:right-6 h-6 w-6 sm:h-8 sm:w-8 border-t-4 border-r-4 ${
+        lightText ? 'border-white' : 'border-[#0D0D0D]'
+      }`}
+    />
+    <span
+      className={`absolute bottom-0 left-0 sm:left-6 h-6 w-6 sm:h-8 sm:w-8 border-b-4 border-l-4 ${
+        lightText ? 'border-white' : 'border-[#0D0D0D]'
+      }`}
+    />
+    <span
+      className={`absolute bottom-0 right-0 sm:right-6 h-6 w-6 sm:h-8 sm:w-8 border-b-4 border-r-4 ${
+        lightText ? 'border-white' : 'border-[#0D0D0D]'
+      }`}
+    />
+
+    {subtitle && (
+      <div className="mb-2 inline-flex max-w-full items-center gap-2 rounded-full border border-[#FF0015]/40 bg-[#FF0015]/10 px-3 py-1 text-[10px] sm:text-xs font-bold tracking-widest text-[#FF0015] uppercase">
+        <span className="h-2 w-2 shrink-0 rounded-full bg-[#FF0015] animate-pulse" />
+        <span className="text-left">{subtitle}</span>
+      </div>
+    )}
+
+    <h2 className="font-display text-[1.75rem] leading-none sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#FF0015] uppercase drop-shadow-[0_4px_24px_rgba(255,0,21,0.3)] break-words">
+      {title}
+    </h2>
+  </div>
+);
+
+const BeforeAfterSlider = ({ item }) => {
+  const [sliderPos, setSliderPos] = useState(50);
+  const containerRef = useRef(null);
+  const isDragging = useRef(false);
+
+  const updatePosition = (clientX) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+    setSliderPos((x / rect.width) * 100);
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging.current) return;
+    updatePosition(e.clientX);
+  };
+
+  const handleTouchMove = (e) => {
+    if (!isDragging.current) return;
+    if (e.touches && e.touches[0]) {
+      updatePosition(e.touches[0].clientX);
+    }
+  };
+
+  useEffect(() => {
+    const stopDrag = () => {
+      isDragging.current = false;
+    };
+    window.addEventListener('mouseup', stopDrag);
+    window.addEventListener('touchend', stopDrag);
+    window.addEventListener('touchcancel', stopDrag);
+    return () => {
+      window.removeEventListener('mouseup', stopDrag);
+      window.removeEventListener('touchend', stopDrag);
+      window.removeEventListener('touchcancel', stopDrag);
+    };
+  }, []);
+
+  return (
+    <div className="group rounded-xl border-2 border-[#262626] bg-[#141414] p-3 sm:p-4 transition-all duration-300 hover:border-[#FF0015]">
+      <div
+        ref={containerRef}
+        onMouseDown={(e) => {
+          isDragging.current = true;
+          updatePosition(e.clientX);
+        }}
+        onMouseMove={handleMouseMove}
+        onTouchStart={(e) => {
+          isDragging.current = true;
+          if (e.touches[0]) updatePosition(e.touches[0].clientX);
+        }}
+        onTouchMove={handleTouchMove}
+        style={{ touchAction: 'pan-y' }}
+        className="relative aspect-video w-full cursor-ew-resize overflow-hidden rounded-lg select-none"
+      >
+        <img
+          src={item.image}
+          alt={item.title}
+          draggable={false}
+          style={{ filter: item.gradeFilter }}
+          className="h-full w-full object-cover"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+
+        <span className="absolute top-3 right-3 z-10 rounded bg-[#FF0015] px-2.5 py-1 text-[10px] font-extrabold tracking-widest text-white uppercase shadow-md">
+          FINAL GRADE
+        </span>
+
+        <div
+          style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+          className="absolute inset-0 h-full w-full"
+        >
+          <img
+            src={item.image}
+            alt={`${item.title} LOG`}
+            draggable={false}
+            style={{ filter: 'grayscale(0.65) contrast(0.72) brightness(1.08)' }}
+            className="h-full w-full object-cover"
+          />
+          <span className="absolute top-3 left-3 rounded bg-black/80 border border-white/20 px-2.5 py-1 text-[10px] font-bold tracking-widest text-neutral-300 uppercase">
+            RAW / LOG
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+
+        <div
+          style={{ left: `${sliderPos}%` }}
+          className="absolute top-0 bottom-0 z-20 w-0.5 -translate-x-1/2 bg-[#FF0015] shadow-[0_0_12px_#FF0015]"
+        >
+          <div className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#FF0015] text-white shadow-lg transition-transform group-hover:scale-110">
+            <MoveHorizontal className="h-4 w-4" />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="font-display text-sm sm:text-lg font-extrabold text-white tracking-wide break-words">
+            {item.title}
+          </h3>
+          <p className="text-xs text-neutral-400">{item.camera}</p>
+        </div>
+        <span className="rounded border border-[#FF0015]/40 bg-[#FF0015]/10 px-2.5 py-1 text-xs font-semibold text-[#FF0015]">
+          {item.lut}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// MAIN APPLICATION
+// ============================================================================
+
+export default function App() {
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [activeModalProject, setActiveModalProject] = useState(null);
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const filteredEdits =
+    selectedCategory === 'All'
+      ? EDIT_PROJECTS
+      : EDIT_PROJECTS.filter((p) => p.category === selectedCategory);
+
+  return (
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#F2F2F2] text-[#0D0D0D] font-sans selection:bg-[#FF0015] selection:text-white">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+        html {
+          scroll-behavior: smooth;
+          -webkit-text-size-adjust: 100%;
+        }
+
+        .font-display {
+          font-family: 'Syne', sans-serif;
+        }
+        .font-sans {
+          font-family: 'Space Grotesk', sans-serif;
+        }
+        .font-hand {
+          font-family: 'Caveat', cursive;
+        }
+
+        .bg-grid-light {
+          background-color: #F2F2F2;
+          background-image:
+            linear-gradient(to right, #E0E0E0 1px, transparent 1px),
+            linear-gradient(to bottom, #E0E0E0 1px, transparent 1px);
+          background-size: 24px 24px;
+        }
+
+        .bg-grid-dark {
+          background-color: #0D0D0D;
+          background-image:
+            linear-gradient(to right, #1E1E1E 1px, transparent 1px),
+            linear-gradient(to bottom, #1E1E1E 1px, transparent 1px);
+          background-size: 24px 24px;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes marquee {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-50%); }
+        }
+        @keyframes marquee-reverse {
+          0% { transform: translateX(-50%); }
+          100% { transform: translateX(0%); }
+        }
+        .animate-marquee {
+          animation: marquee 24s linear infinite;
+        }
+        .animate-marquee-reverse {
+          animation: marquee-reverse 26s linear infinite;
+        }
+      `}</style>
+
+      {/* TOP STICKY EDITORIAL NAV BAR */}
+      <header className="sticky top-0 z-40 border-b-2 border-[#0D0D0D] bg-[#F2F2F2]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-8">
+          <a href="#top" className="flex items-center gap-2.5 group">
+            <span className="flex h-8 w-8 items-center justify-center rounded bg-[#0D0D0D] font-display text-sm font-extrabold text-white transition-colors group-hover:bg-[#FF0015]">
+              A
+            </span>
+            <span className="font-display text-sm sm:text-base font-extrabold tracking-tight uppercase">
+              AJAY<span className="text-[#FF0015]">.</span>
+            </span>
+          </a>
+
+          <nav className="hidden md:flex items-center gap-6 text-xs font-bold tracking-widest uppercase">
+            <a href="#bio" className="hover:text-[#FF0015] transition-colors">
+              About
+            </a>
+            <a href="#stu" className="hover:text-[#FF0015] transition-colors">
+              The Stu
+            </a>
+            <a href="#edits" className="hover:text-[#FF0015] transition-colors">
+              Edits
+            </a>
+            <a href="#color" className="hover:text-[#FF0015] transition-colors">
+              Color Grade
+            </a>
+            <a href="#thumbnails" className="hover:text-[#FF0015] transition-colors">
+              Thumbnails
+            </a>
+          </nav>
+
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#contact"
+            className="inline-flex items-center gap-1.5 rounded border-2 border-[#0D0D0D] bg-[#FF0015] px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold tracking-wider text-white uppercase shadow-[3px_3px_0px_#0D0D0D] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#0D0D0D]"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+            <span>Book Edit</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+
+        {/* Mobile-only scrollable nav (same links as desktop nav) */}
+        <nav className="no-scrollbar flex md:hidden items-center gap-5 overflow-x-auto border-t border-[#0D0D0D]/15 px-4 py-2 text-[11px] font-bold tracking-widest uppercase whitespace-nowrap">
+          <a href="#bio" className="hover:text-[#FF0015] transition-colors">
+            About
+          </a>
+          <a href="#stu" className="hover:text-[#FF0015] transition-colors">
+            The Stu
+          </a>
+          <a href="#edits" className="hover:text-[#FF0015] transition-colors">
+            Edits
+          </a>
+          <a href="#color" className="hover:text-[#FF0015] transition-colors">
+            Color Grade
+          </a>
+          <a href="#thumbnails" className="hover:text-[#FF0015] transition-colors">
+            Thumbnails
+          </a>
+        </nav>
+      </header>
+
+      {/* SECTION 0: HERO & BIO SECTION (LIGHT GRID PAPER) */}
+      <section id="top" className="bg-grid-light relative pt-8 sm:pt-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          {/* Top Giant Header "PORTFOLIO 2026" */}
+          <div className="relative text-center">
+            <div className="mb-3 flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1 text-[10px] sm:text-xs font-bold tracking-widest text-neutral-600 uppercase">
+              <span>VIDEO EDITOR / COLORIST</span>
+              <span className="inline-flex items-center gap-1.5 text-[#FF0015]">
+                <span className="h-2 w-2 rounded-full bg-[#FF0015] animate-ping" />
+                OPEN FOR INDIAN & INTERNATIONAL CLIENTS
+              </span>
+              <span>2026 EDITION</span>
+            </div>
+
+            <div className="relative inline-block max-w-full">
+              {/* FIX: font size scaled to viewport so "PORTFOLIO" never goes out of the screen */}
+              <h1 className="font-display text-[8.4vw] lg:text-[7.2rem] font-extrabold tracking-tighter text-[#0D0D0D] uppercase leading-[0.9] whitespace-nowrap">
+                PORTFO
+                <span className="relative inline-flex items-center justify-center mx-1 sm:mx-2 align-middle">
+                  <span className="inline-flex h-[8.4vw] w-[8.4vw] lg:h-20 lg:w-20 items-center justify-center rounded-full border-[3px] border-[#0D0D0D] bg-white shadow-[3px_3px_0px_#FF0015]">
+                    <svg viewBox="0 0 64 64" className="h-[7vw] w-[7vw] lg:h-14 lg:w-14">
+                      <circle cx="32" cy="34" r="16" fill="#F2F2F2" stroke="#0D0D0D" strokeWidth="3" />
+                      <path
+                        d="M16 28 C16 14, 48 14, 48 28 C44 22, 34 25, 26 21 C22 24, 18 25, 16 28 Z"
+                        fill="#0D0D0D"
+                      />
+                      <circle cx="26" cy="33" r="2.2" fill="#0D0D0D" />
+                      <circle cx="38" cy="33" r="2.2" fill="#0D0D0D" />
+                      <path
+                        d="M27 41 Q32 44 37 41"
+                        fill="none"
+                        stroke="#0D0D0D"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                </span>
+                LIO
+              </h1>
+
+              {/* Handwritten Annotation Arrow */}
+              <div className="mt-2 sm:mt-0 sm:absolute sm:-bottom-9 sm:right-6 flex items-center justify-center gap-1.5 text-[#0D0D0D]">
+                <svg
+                  viewBox="0 0 40 36"
+                  className="h-6 w-7 text-[#FF0015] -rotate-12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path d="M32 30 C16 28, 12 18, 12 6" strokeLinecap="round" />
+                  <path d="M6 12 L12 5 L19 11" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="font-hand text-3xl sm:text-4xl font-bold tracking-wide text-[#0D0D0D]">
+                  Ajay
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-8 sm:mt-12 flex items-center justify-center gap-4 text-lg sm:text-xl text-[#0D0D0D]">
+              <span>✹</span>
+              <span className="text-[#FF0015]">✦</span>
+              <span>♣</span>
+            </div>
+          </div>
+
+          {/* 3-COLUMN BENTO BIO (CRISP & CONCISE) */}
+          <div id="bio" className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-12 items-start">
+            {/* Left Column: Editorial Portrait Frame with Crop Handles */}
+            <div className="md:col-span-3 flex justify-center">
+              <div className="relative w-56 sm:w-64 border-2 border-[#FF0015]/70 bg-white p-2 shadow-md">
+                <span className="absolute -top-1.5 -left-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                <span className="absolute -top-1.5 -right-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                <span className="absolute top-1/2 -left-1.5 -translate-y-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                <span className="absolute top-1/2 -right-1.5 -translate-y-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                <span className="absolute -bottom-1.5 -left-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                <span className="absolute -bottom-1.5 -right-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+
+                <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2F2F2]">
+                  <img
+                    src="/ajay1.jpeg"
+                    alt="Ajay Portrait"
+                    className="h-full w-full object-cover object-top"
+                  />
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/85 px-2 py-1 text-[10px] font-bold text-white uppercase">
+                    <span>AJAY_CUT.PRPROJ</span>
+                    <span className="text-[#FF0015]">REC ●</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Center Column: Short, Punchy HELLO Intro */}
+            <div className="md:col-span-5 space-y-4">
+              <div>
+                <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0D0D0D] uppercase">
+                  HELLO<span className="text-[#FF0015]">.</span>
+                </h2>
+                <p className="mt-1 font-hand text-2xl font-bold text-[#FF0015]">
+                  Crafting Cinematic Stories
+                </p>
+              </div>
+
+              <div className="space-y-3 text-sm sm:text-base leading-relaxed text-neutral-800">
+                <p className="font-bold text-[#0D0D0D]">
+                  Hi, I'm Ajay — a Video Editor & Colorist.
+                </p>
+                <p>
+                  I turn raw footage into sharp, high-retention stories using clean pacing in
+                  Premiere Pro and film-style color grading in DaVinci Resolve.
+                </p>
+                <p className="font-medium text-[#0D0D0D]">
+                  Available for both <span className="text-[#FF0015] font-bold">Indian</span> and{' '}
+                  <span className="text-[#FF0015] font-bold">International</span> clients—working
+                  across commercial ads, YouTube, music videos, and reels.
+                </p>
+              </div>
+
+              <div className="border-t-2 border-[#0D0D0D]/15 pt-4">
+                <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase">
+                  CORE FOCUS
+                </h3>
+                <p className="mt-1 text-xs sm:text-sm font-semibold text-neutral-700">
+                  Cinematic Edits • Color Grading • Sound Design • High-Retention Reels
+                </p>
+              </div>
+            </div>
+
+            {/* Right Column: Software Badges & Experience */}
+            <div className="md:col-span-4 space-y-5">
+              <div>
+                <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase mb-3">
+                  SOFTWARE
+                </h3>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    { code: 'Pr', name: 'Premiere Pro', bg: 'bg-[#00005B]', text: 'text-[#9999FF]' },
+                    { code: 'Dv', name: 'DaVinci Resolve', bg: 'bg-[#171717]', text: 'text-[#FF0015]' },
+                    { code: 'Ae', name: 'After Effects', bg: 'bg-[#00005B]', text: 'text-[#D291FF]' },
+                    { code: 'Ps', name: 'Photoshop', bg: 'bg-[#001E36]', text: 'text-[#31A8FF]' }
+                  ].map((tool) => (
+                    <div
+                      key={tool.code}
+                      className="flex items-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white p-2 shadow-[2px_2px_0px_#0D0D0D]"
+                    >
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded font-display text-sm font-extrabold ${tool.bg} ${tool.text}`}
+                      >
+                        {tool.code}
+                      </span>
+                      <span className="text-xs font-bold leading-tight text-[#0D0D0D]">
+                        {tool.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3 border-t-2 border-[#0D0D0D]/15 pt-4">
+                <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase">
+                  EXPERIENCE
+                </h3>
+                <div className="rounded-lg border-2 border-[#0D0D0D] bg-white p-3 shadow-[3px_3px_0px_#FF0015]">
+                  <span className="inline-block rounded bg-[#FF0015] px-2 py-0.5 text-[10px] font-extrabold text-white uppercase">
+                    2023 — PRESENT
+                  </span>
+                  <p className="mt-1.5 text-sm font-extrabold text-[#0D0D0D]">
+                    Freelance Video Editor & Colorist
+                  </p>
+                  <p className="text-xs text-neutral-600">
+                    India & Global Clients • Commercials, YouTube & Reels
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+                {/* CENTERPIECE OVERLAPPING TORN-PAPER BANNER + AJAY CUTOUT PORTRAIT */}
+        <div className="relative mt-44 sm:mt-40 md:mt-36">
+          <TornPaperDivider topColor="transparent" bottomColor="#0D0D0D" />
+
+          {/* Fixed-height banner so the cutout can be sized relative to it */}
+          <div className="relative bg-[#0D0D0D] h-[250px] sm:h-[320px] md:h-[400px] overflow-visible">
+            {/* Background Kinetic Marquee (vertically centered) */}
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden select-none pointer-events-none">
+              <div className="flex w-max animate-marquee items-center gap-6 sm:gap-8 whitespace-nowrap font-display text-6xl sm:text-8xl md:text-9xl font-extrabold tracking-tight text-white/95 uppercase">
+                {[
+                  'VIDEO EDITOR',
+                  'COLORIST',
+                  'AJAY',
+                  '2026',
+                  'CINEMATIC CUTS',
+                  'DAVINCI RESOLVE',
+                  'VIDEO EDITOR',
+                  'COLORIST',
+                  'AJAY',
+                  '2026'
+                ].map((word, idx) => (
+                  <span key={idx} className="inline-flex items-center gap-6 sm:gap-8">
+                    <span>{word}</span>
+                    <span className="text-[#FF0015] text-4xl sm:text-6xl">✹</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Foreground Cutout Portrait (red border is part of the PNG) */}
+            <div
+              style={{
+                transform: `translateY(${Math.max(-20, Math.min(14, -scrollY * 0.035))}px)`
+              }}
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-full z-20 flex items-end justify-center transition-transform duration-150 ease-out"
+            >
+              {/* Image is taller than the banner, so the head breaks out through the torn paper */}
+              <div className="relative flex h-[145%] sm:h-[150%] md:h-[155%] items-end justify-center">
+                <img
+                  src="/ajay-cutout.png"
+                  alt="Ajay Cutout"
+                  className="h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)]"
+                />
+
+                <div className="absolute bottom-4 sm:bottom-8 -right-2 sm:-right-6 rotate-6 rounded border-2 border-[#0D0D0D] bg-white px-2.5 sm:px-3.5 py-1 text-[10px] sm:text-xs font-extrabold tracking-wider text-[#0D0D0D] uppercase shadow-[3px_3px_0px_#FF0015]">
+                  AJAY • 2026
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <TornPaperDivider topColor="#0D0D0D" bottomColor="#F2F2F2" flip />
+        </div>
+      </section>
+
+      {/* SECTION: "THE STU" POLAROIDS (LIGHT GRID PAPER) */}
+      <section id="stu" className="bg-grid-light py-14 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="text-center mb-10 sm:mb-12">
+            <span className="text-xs font-extrabold tracking-[0.25em] text-[#FF0015] uppercase">
+              BEHIND THE TIMELINE
+            </span>
+            <h2 className="mt-1 font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-[#0D0D0D] uppercase">
+              THE STU
+            </h2>
+          </div>
+
+          <div className="mx-auto grid max-w-sm sm:max-w-none grid-cols-1 gap-10 md:gap-8 md:grid-cols-3 items-center">
+            {POLAROIDS.map((card) => (
+              <div
+                key={card.id}
+                className={`group relative transform ${card.tilt} cursor-pointer rounded-sm border border-neutral-300 bg-white p-3.5 pb-6 shadow-[0_14px_30px_rgba(0,0,0,0.14)] transition-all duration-300 hover:rotate-0 hover:scale-105 hover:z-10 hover:shadow-[0_22px_45px_rgba(255,0,21,0.2)]`}
+              >
+                <div className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-1 bg-amber-100/80 border border-amber-200/60 shadow-xs" />
+
+                <div className="aspect-square w-full overflow-hidden bg-neutral-900">
+                  <img
+                    src={card.image}
+                    alt={card.author}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+
+                <div className="mt-4 px-1 text-center">
+                  <p className="font-hand text-xl sm:text-2xl font-bold leading-snug text-[#0D0D0D]">
+                    {card.quote}
+                  </p>
+                  <p className="mt-1 font-hand text-lg font-semibold text-[#FF0015]">
+                    {card.author}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <MarqueeStrip />
+
+      {/* SECTION 01: CINEMATIC EDITS & REELS (DARK GRID CANVAS) */}
+      <section id="edits" className="bg-grid-dark py-14 sm:py-24 text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          <div className="relative mb-10 sm:mb-12 overflow-hidden rounded-2xl border-2 border-[#262626] bg-[#121212] py-8 sm:py-14 px-3 sm:px-4">
+            <img
+              src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1400&q=60"
+              alt="Editing Studio Backdrop"
+              className="absolute inset-0 h-full w-full object-cover opacity-20 blur-[2px]"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="relative z-10">
+              <ViewfinderHeader
+                subtitle="SELECTED WORKS • 2025—2026"
+                title="CINEMATIC EDITS & REELS"
+                lightText
+              />
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+                {['All', 'Commercial', 'Music Video', 'Reels'].map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`rounded-full border-2 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-extrabold tracking-wider uppercase transition-all cursor-pointer ${
+                      selectedCategory === cat
+                        ? 'border-[#FF0015] bg-[#FF0015] text-white shadow-[0_0_16px_rgba(255,0,21,0.5)]'
+                        : 'border-white/25 bg-black/60 text-neutral-300 hover:border-white hover:text-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 sm:gap-7 md:grid-cols-2">
+            {filteredEdits.map((project) => (
+              <div
+                key={project.id}
+                onClick={() => setActiveModalProject(project)}
+                className="group cursor-pointer overflow-hidden rounded-xl border-2 border-[#262626] bg-[#141414] transition-all duration-300 hover:-translate-y-1 hover:border-[#FF0015] hover:shadow-[0_12px_32px_rgba(255,0,21,0.22)]"
+              >
+                <div className="relative aspect-video w-full overflow-hidden bg-black">
+                  <img
+                    src={project.thumbnail}
+                    alt={project.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+                  <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex max-w-[65%] flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="rounded bg-[#FF0015] px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-extrabold tracking-wider text-white uppercase">
+                      {project.software}
+                    </span>
+                    <span className="rounded bg-black/80 border border-white/15 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-bold text-neutral-200">
+                      {project.category}
+                    </span>
+                  </div>
+
+                  <span className="absolute top-2 right-2 sm:top-3 sm:right-3 inline-flex items-center gap-1 rounded bg-black/85 border border-white/15 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-bold text-white">
+                    <Clock className="h-3 w-3 text-[#FF0015]" />
+                    {project.duration}
+                  </span>
+
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-white bg-[#FF0015]/90 text-white shadow-xl transition-transform duration-300 group-hover:scale-110">
+                      <Play className="h-5 w-5 sm:h-6 sm:w-6 fill-current ml-0.5" />
+                    </span>
+                  </div>
+
+                  <div className="absolute bottom-2 left-3 right-3 sm:bottom-3 sm:left-4 sm:right-4 flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[9px] sm:text-[11px] font-bold tracking-widest text-neutral-300 uppercase">
+                        {project.client} • {project.fps}
+                      </p>
+                      <h3 className="font-display text-sm sm:text-xl font-extrabold text-white tracking-tight leading-tight">
+                        {project.title}
+                      </h3>
+                    </div>
+                    <Maximize2 className="h-5 w-5 shrink-0 text-white/70 group-hover:text-[#FF0015] transition-colors" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </main>
+      </section>
+
+      <MarqueeStrip
+        reverse
+        accentRed
+        items={[
+          'S-LOG3 TO REC.709',
+          'KODAK 2383 LUT',
+          'HALATION & GRAIN',
+          'SKIN TONE ISOLATION',
+          'DAVINCI COLORIST'
+        ]}
+      />
+
+      {/* SECTION 02: INTERACTIVE COLOR GRADING (DARK GRID CANVAS) */}
+      <section id="color" className="bg-grid-dark py-14 sm:py-24 text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          <div className="mb-10 sm:mb-12">
+            <ViewfinderHeader
+              subtitle="DRAG SLIDER TO COMPARE RAW LOG VS. FINAL GRADE"
+              title="COLOR GRADING"
+              lightText
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2">
+            {COLOR_GRADES.map((item) => (
+              <BeforeAfterSlider key={item.id} item={item} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <TornPaperDivider topColor="#0D0D0D" bottomColor="#F2F2F2" />
+
+      {/* SECTION 03: THUMBNAILS & VISUALS (LIGHT GRID CANVAS) */}
+      <section id="thumbnails" className="bg-grid-light py-14 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          <div className="mb-10 sm:mb-12">
+            <ViewfinderHeader
+              subtitle="HIGH-CTR PACKAGING & VISUAL DESIGN"
+              title="THUMBNAILS & VISUALS"
+              lightText={false}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 sm:gap-7 sm:grid-cols-2 lg:grid-cols-3 pr-1.5 sm:pr-0">
+            {THUMBNAILS.map((thumb) => (
+              <div
+                key={thumb.id}
+                className="group overflow-hidden rounded-xl border-2 border-[#0D0D0D] bg-white shadow-[5px_5px_0px_#FF0015] transition-all duration-300 hover:-translate-y-1 hover:shadow-[8px_8px_0px_#0D0D0D]"
+              >
+                <div className="relative aspect-video w-full overflow-hidden bg-black">
+                  <img
+                    src={thumb.image}
+                    alt={thumb.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute top-2.5 left-2.5 rounded border border-[#0D0D0D] bg-[#FF0015] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase">
+                    {thumb.tag}
+                  </span>
+                </div>
+
+                <div className="p-4">
+                  <h3 className="font-display text-sm sm:text-base font-extrabold text-[#0D0D0D] leading-snug">
+                    {thumb.title}
+                  </h3>
+                  <div className="mt-3 flex items-center justify-between border-t border-neutral-200 pt-2.5 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1 text-neutral-700">
+                      <Eye className="h-3.5 w-3.5 text-[#FF0015]" />
+                      {thumb.views}
+                    </span>
+                    <span className="rounded bg-[#0D0D0D] px-2 py-0.5 text-[11px] text-white">
+                      {thumb.ctr}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <MarqueeStrip />
+
+      {/* FOOTER: "GRACIAS" (RESPONSIVE NO-CLIP) & DIRECT ACTION CONTACTS */}
+      <footer id="contact" className="bg-grid-light pt-14 pb-16 overflow-visible">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8 text-center">
+          <div className="flex items-center justify-center gap-4 text-lg text-[#0D0D0D] mb-3">
+            <span>✹</span>
+            <span className="text-[#FF0015]">✦</span>
+            <span>♣</span>
+          </div>
+
+          {/* FIX: smaller fluid size so GRACIAS fits fully inside the phone screen */}
+          <h2 className="mx-auto max-w-full px-2 font-display text-[10vw] lg:text-8xl font-extrabold tracking-tight text-[#0D0D0D] uppercase leading-[1.05] whitespace-nowrap">
+            GRACIAS<span className="text-[#FF0015]">.</span>
+          </h2>
+
+          <p className="mx-auto mt-4 max-w-lg text-sm sm:text-base font-medium text-neutral-700">
+            Working with Indian &amp; International clients. Tap below to email, message on
+            WhatsApp, call, or connect on Instagram.
+          </p>
+
+          {/* Direct Action Links */}
+          <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-4 px-1 sm:px-0">
+            {/* Email -> Opens Mail App */}
+            <a
+              href="mailto:ajay.edits@example.com?subject=Video%20Editing%20Inquiry"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#FF0015] hover:text-white"
+            >
+              <Mail className="h-4 w-4 shrink-0 text-[#FF0015] group-hover:text-white" />
+              <span className="break-all">ajay.edits@example.com</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
+            </a>
+
+            {/* WhatsApp -> Opens WhatsApp Chat */}
+            <a
+              href="https://wa.me/916201351331?text=Hi%20Ajay,%20I%20saw%20your%20portfolio%20and%20want%20to%20discuss%20an%20edit."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#25D366] hover:text-[#0D0D0D]"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0 text-[#25D366] group-hover:text-[#0D0D0D]" />
+              <span>WhatsApp</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
+            </a>
+
+            {/* Phone -> Opens Dialer */}
+            <a
+              href="tel:+919876543210"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#FF0015] hover:text-white"
+            >
+              <Phone className="h-4 w-4 shrink-0 text-[#FF0015] group-hover:text-white" />
+              <span>+91 62013 51331</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
+            </a>
+
+            {/* Instagram -> Opens Instagram Profile */}
+            <a
+              href="https://www.instagram.com/editedbyajay_01"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#FF0015] transition-all hover:bg-[#0D0D0D] hover:text-white"
+            >
+              <Instagram className="h-4 w-4 shrink-0 text-[#FF0015]" />
+              <span>Instagram</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
+            </a>
+          </div>
+
+          <div className="mt-14 border-t-2 border-[#0D0D0D]/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-neutral-600 uppercase">
+            <span>© 2026 AJAY. ALL RIGHTS RESERVED.</span>
+            <span>PREMIERE PRO • DAVINCI RESOLVE • STORYTELLING</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* INTERACTIVE REEL / EDIT CASE STUDY MODAL */}
+      {activeModalProject && (
+        <div
+          onClick={() => setActiveModalProject(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-2xl border-2 border-[#FF0015] bg-[#121212] text-white shadow-[0_24px_60px_rgba(255,0,21,0.3)]"
+          >
+            <button
+              onClick={() => setActiveModalProject(null)}
+              aria-label="Close modal"
+              className="absolute top-3 right-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/80 text-white hover:bg-[#FF0015] transition-colors cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="relative aspect-video w-full bg-black">
+              <img
+                src={activeModalProject.thumbnail}
+                alt={activeModalProject.title}
+                className="h-full w-full object-cover opacity-80"
+              />
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 p-4 sm:p-6 text-center">
+                <span className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#FF0015] text-white shadow-lg animate-pulse">
+                  <Play className="h-6 w-6 sm:h-7 sm:w-7 fill-current ml-0.5" />
+                </span>
+                <p className="mt-3 rounded bg-black/80 px-3 py-1 text-[10px] sm:text-xs font-bold tracking-widest text-neutral-200 uppercase">
+                  PREVIEW REEL • {activeModalProject.duration} • {activeModalProject.fps}
+                </p>
+              </div>
+            </div>
+
+            <div className="p-4 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded bg-[#FF0015] px-2.5 py-0.5 text-xs font-extrabold uppercase">
+                  {activeModalProject.software}
+                </span>
+                <span className="text-xs font-bold text-neutral-400">
+                  CLIENT: {activeModalProject.client} ({activeModalProject.year})
+                </span>
+              </div>
+
+              <h3 className="mt-2 font-display text-xl sm:text-2xl font-extrabold text-white">
+                {activeModalProject.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-300">
+                {activeModalProject.description}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
