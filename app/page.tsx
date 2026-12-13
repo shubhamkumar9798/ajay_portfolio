@@ -27,6 +27,27 @@ const Instagram = ({ className = "w-5 h-5" }: { className?: string }) => (
     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
   </svg>
 );
+type EditProject = {
+  id: number;
+  title: string;
+  category: string;
+  duration: string;
+  software: string;
+  client: string;
+  year: string;
+  fps: string;
+  thumbnail: string;
+  description: string;
+};
+
+type ColorGrade = {
+  id: number;
+  title: string;
+  camera: string;
+  lut: string;
+  image: string;
+  gradeFilter: string;
+};
 // ============================================================================
 // DATA & CONTENT FOR AJAY
 // ============================================================================
@@ -301,7 +322,15 @@ const MarqueeStrip = ({
   );
 };
 
-const ViewfinderHeader = ({ title, subtitle, lightText = true }) => (
+const ViewfinderHeader = ({
+  title,
+  subtitle,
+  lightText = true
+}: {
+  title: string;
+  subtitle?: string;
+  lightText?: boolean;
+}) => (
   <div className="relative mx-auto max-w-4xl px-6 py-8 sm:py-10 text-center">
     <span
       className={`absolute top-0 left-0 sm:left-6 h-6 w-6 sm:h-8 sm:w-8 border-t-4 border-l-4 ${
@@ -337,24 +366,24 @@ const ViewfinderHeader = ({ title, subtitle, lightText = true }) => (
   </div>
 );
 
-const BeforeAfterSlider = ({ item }) => {
+const BeforeAfterSlider = ({ item }: { item: ColorGrade }) => {
   const [sliderPos, setSliderPos] = useState(50);
-  const containerRef = useRef(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
 
-  const updatePosition = (clientX) => {
+  const updatePosition = (clientX: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
     setSliderPos((x / rect.width) * 100);
   };
 
-  const handleMouseMove = (e) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isDragging.current) return;
     updatePosition(e.clientX);
   };
 
-  const handleTouchMove = (e) => {
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!isDragging.current) return;
     if (e.touches && e.touches[0]) {
       updatePosition(e.touches[0].clientX);
@@ -451,7 +480,7 @@ const BeforeAfterSlider = ({ item }) => {
 
 export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [activeModalProject, setActiveModalProject] = useState(null);
+  const [activeModalProject, setActiveModalProject] = useState<EditProject | null>(null);
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
