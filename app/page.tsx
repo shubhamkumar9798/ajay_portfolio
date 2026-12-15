@@ -1,5 +1,6 @@
 'use client'
 import React, { useState, useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import {
   Play,
   X,
@@ -12,6 +13,7 @@ import {
   MoveHorizontal,
   MessageCircle
 } from 'lucide-react';
+import Image from 'next/image';
 const Instagram = ({ className = "w-5 h-5" }: { className?: string }) => (
   <svg
     viewBox="0 0 24 24"
@@ -27,18 +29,7 @@ const Instagram = ({ className = "w-5 h-5" }: { className?: string }) => (
     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
   </svg>
 );
-type EditProject = {
-  id: number;
-  title: string;
-  category: string;
-  duration: string;
-  software: string;
-  client: string;
-  year: string;
-  fps: string;
-  thumbnail: string;
-  description: string;
-};
+
 
 type ColorGrade = {
   id: number;
@@ -55,91 +46,36 @@ type ColorGrade = {
 // Replace with '/ajay-cutout.png' if hosting locally in Next.js /public
 const AJAY_CUTOUT_IMG = 'watermarked_img_4877903421730243112.png';
 
-const EDIT_PROJECTS = [
+type EditProject = {
+  id: number;
+  title: string;
+  category: string;
+  duration: string;
+  software: string;
+  client: string;
+  year: string;
+  fps: string;
+  thumbnail: string;
+  videoUrl?: string;
+  description: string;
+};
+
+const EDIT_PROJECTS: EditProject[] = [
   {
     id: 1,
-    title: 'NOCTURNE — AUTOMOTIVE COMMERCIAL',
-    category: 'Commercial',
-    duration: '01:15',
-    software: 'DaVinci Resolve',
-    client: 'Apex Motors',
+    title: 'SANSKRITI & MANTOSH — OUR WEDDING STORY',
+    category: 'Wedding',
+    duration: '03:45',
+    software: 'Premiere Pro + DaVinci',
+    client: 'TWM Production',
     year: '2026',
-    fps: '24 FPS • Anamorphic',
-    thumbnail:
-      'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
+    fps: '24 FPS • Cinematic',
+    thumbnail: '/projects/sanskriti&mantosh.PNG',
+    videoUrl: 'https://drive.google.com/file/d/1RCUIwYbo95-aa1RuoxQhDkioif7273N5/preview',
     description:
-      'High-octane night commercial with speed-ramped tracking shots, custom sound risers, and a moody teal-amber film grade.'
+      'Cinematic wedding story edited for TWM Production—blending emotional narrative pacing, rich warm skin tones, and seamless sound design.'
   },
-  {
-    id: 2,
-    title: 'KALA — INDIE HIP-HOP MUSIC VIDEO',
-    category: 'Music Video',
-    duration: '03:42',
-    software: 'Premiere Pro + AE',
-    client: 'Independent Release',
-    year: '2026',
-    fps: '24 FPS • 16mm Grain',
-    thumbnail:
-      'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80',
-    description:
-      'Rhythmic match-cuts, rotoscoped neon overlays, and whip-pan transitions synced to heavy 808 beats.'
-  },
-  {
-    id: 3,
-    title: 'HIMALAYAN SOLITUDE — TRAVEL FILM',
-    category: 'Commercial',
-    duration: '02:30',
-    software: 'DaVinci Resolve',
-    client: 'Nomad Expeditions',
-    year: '2025',
-    fps: '60 FPS -> 24 FPS',
-    thumbnail:
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
-    description:
-      'Atmospheric documentary short blending foley ambience, drone hyperlapses, and Kodak 2383 film emulation.'
-  },
-  {
-    id: 4,
-    title: 'KINETIC STREETWEAR DROP REEL',
-    category: 'Reels',
-    duration: '00:45',
-    software: 'Premiere Pro',
-    client: 'Verve Apparel',
-    year: '2026',
-    fps: '30 FPS • Vertical 9:16',
-    thumbnail:
-      'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=80',
-    description:
-      'Fast-paced retention edit built for social reach with kinetic type, frame-holds, and crisp CRT textures.'
-  },
-  {
-    id: 5,
-    title: 'MIDNIGHT ESPRESSO — BRAND STORY',
-    category: 'Commercial',
-    duration: '01:05',
-    software: 'DaVinci Resolve',
-    client: 'Roast & Ritual',
-    year: '2025',
-    fps: '24 FPS • Macro Lenses',
-    thumbnail:
-      'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80',
-    description:
-      'Sensory macro storytelling driven by ASMR audio layering, warm tungsten contrast, and seamless match-dissolves.'
-  },
-  {
-    id: 6,
-    title: 'AFTERHOURS — CYBERPUNK VISUALIZER',
-    category: 'Reels',
-    duration: '00:58',
-    software: 'After Effects + Pr',
-    client: 'SynthWave Collective',
-    year: '2026',
-    fps: '24 FPS • Halation VFX',
-    thumbnail:
-      'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
-    description:
-      'Experimental visual cut combining optical-flow time-warping, chromatic aberration, and custom halation glow.'
-  }
+  // ... keep your existing projects (id: 2, 3, 4, 5, 6) here
 ];
 
 const COLOR_GRADES = [
@@ -241,27 +177,24 @@ const THUMBNAILS = [
 const POLAROIDS = [
   {
     id: 1,
-    image:
-      'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=800&q=80',
-    quote: '"You can\'t compete with someone who is having fun."',
-    author: '— 03:14 AM Timeline Session',
-    tilt: '-rotate-3'
+    image: '/stu/timeline.webp',
+    quote: '"Pacing is invisible until it makes your heart race."',
+    author: '— 03:14 AM Multi-Track Cut',
+    tilt: '-rotate-2 sm:-rotate-3'
   },
   {
     id: 2,
-    image:
-      'https://images.unsplash.com/photo-1587614382346-4ec70e388b28?auto=format&fit=crop&w=800&q=80',
-    quote: '"Pacing is invisible until it makes your heart race."',
-    author: '— DaVinci Node Tree',
-    tilt: 'rotate-2'
+    image: '/stu/desk.jpeg',
+    quote: '"You can\'t compete with someone who is having fun."',
+    author: '— Editing Suite • Premiere & AE',
+    tilt: 'rotate-1 sm:rotate-2'
   },
   {
     id: 3,
-    image:
-      'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80',
-    quote: '"Every frame deserves a reason to stay on screen."',
-    author: '— Dual Monitor Rig',
-    tilt: '-rotate-2'
+    image: '/stu/nodes.png',
+    quote: '"Color isn\'t a filter—it\'s how the story feels."',
+    author: '— DaVinci Resolve Node Tree',
+    tilt: '-rotate-1 sm:-rotate-2'
   }
 ];
 
@@ -473,6 +406,148 @@ const BeforeAfterSlider = ({ item }: { item: ColorGrade }) => {
     </div>
   );
 };
+const BrandLogo = () => {
+  const logoRef = useRef<HTMLAnchorElement>(null);
+  const apertureRef = useRef<SVGSVGElement>(null);
+  const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
+  const pillRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Clean staggered entrance on page load
+      gsap.fromTo(
+        lettersRef.current,
+        { y: 14, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          stagger: 0.025,
+          ease: 'power3.out'
+        }
+      );
+
+      // Slow continuous studio-reel rotation on the aperture icon
+      gsap.to(apertureRef.current, {
+        rotation: 360,
+        duration: 18,
+        repeat: -1,
+        ease: 'none'
+      });
+    }, logoRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!logoRef.current) return;
+    const rect = logoRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left - rect.width / 2) * 0.22;
+    const y = (e.clientY - rect.top - rect.height / 2) * 0.22;
+
+    gsap.to(logoRef.current, {
+      x,
+      y,
+      duration: 0.3,
+      ease: 'power2.out'
+    });
+  };
+
+  const handleMouseEnter = () => {
+    // Speed up aperture spin + crisp wave across letters
+    gsap.to(apertureRef.current, {
+      rotation: '+=120',
+      duration: 0.5,
+      ease: 'back.out(1.7)'
+    });
+
+    gsap.to(lettersRef.current, {
+      y: -2.5,
+      duration: 0.18,
+      stagger: { each: 0.018, yoyo: true, repeat: 1 },
+      ease: 'power2.out'
+    });
+
+    gsap.to(pillRef.current, {
+      scaleX: 1,
+      duration: 0.28,
+      ease: 'power3.out'
+    });
+  };
+
+  const handleMouseLeave = () => {
+    gsap.to(logoRef.current, {
+      x: 0,
+      y: 0,
+      duration: 0.4,
+      ease: 'elastic.out(1, 0.5)'
+    });
+
+    gsap.to(pillRef.current, {
+      scaleX: 0,
+      duration: 0.25,
+      ease: 'power2.in'
+    });
+  };
+
+  const brandText = 'editedbyajay';
+
+  return (
+    <a
+      ref={logoRef}
+      href="#top"
+      onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="group relative inline-flex items-center gap-2.5 py-1 pr-2 select-none"
+    >
+      {/* Minimalist Cinema Aperture / Reel Badge */}
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 border-[#0D0D0D] bg-[#0D0D0D] text-white shadow-[2px_2px_0px_#FF0015] transition-colors duration-200 group-hover:bg-[#FF0015] group-hover:shadow-[2px_2px_0px_#0D0D0D]">
+        <svg
+          ref={apertureRef}
+          viewBox="0 0 24 24"
+          className="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+          <line x1="12" y1="3" x2="12" y2="7" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+          <line x1="3" y1="12" x2="7" y2="12" />
+          <line x1="17" y1="12" x2="21" y2="12" />
+        </svg>
+      </span>
+
+      {/* Unified Lowercase Syne Wordmark */}
+      <span className="relative flex items-center font-display text-base sm:text-lg font-extrabold tracking-tight lowercase text-[#0D0D0D]">
+        {brandText.split('').map((char, index) => (
+          <span
+            key={index}
+            ref={(el) => {
+              lettersRef.current[index] = el;
+            }}
+            className={`inline-block ${
+              index >= 8 ? 'text-[#FF0015]' : 'text-[#0D0D0D]'
+            }`}
+          >
+            {char}
+          </span>
+        ))}
+        <span className="text-[#0D0D0D]">.</span>
+
+        {/* Crisp GSAP-driven underline */}
+        <span
+          ref={pillRef}
+          style={{ transform: 'scaleX(0)', transformOrigin: 'left center' }}
+          className="absolute -bottom-0.5 left-0 h-[2px] w-full bg-[#0D0D0D]"
+        />
+      </span>
+    </a>
+  );
+};
 
 // ============================================================================
 // MAIN APPLICATION
@@ -547,19 +622,36 @@ export default function App() {
         .animate-marquee-reverse {
           animation: marquee-reverse 26s linear infinite;
         }
+        @import url('https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+.font-logo {
+  font-family: 'Anton', sans-serif;
+}
+
+@keyframes rgb-split {
+  0%, 100% {
+    text-shadow: 0 0 0 transparent;
+  }
+  25% {
+    text-shadow: -1.5px 0 #FF0015, 1.5px 0 #00E5FF;
+  }
+  50% {
+    text-shadow: 1.5px 0 #FF0015, -1.5px 0 #00E5FF;
+  }
+  75% {
+    text-shadow: -1px 0 #FF0015, 1px 0 #00E5FF;
+  }
+}
+
+.group:hover .logo-glitch {
+  animation: rgb-split 0.32s steps(2, end) infinite;
+}
       `}</style>
 
       {/* TOP STICKY EDITORIAL NAV BAR */}
       <header className="sticky top-0 z-40 border-b-2 border-[#0D0D0D] bg-[#F2F2F2]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-8">
-          <a href="#top" className="flex items-center gap-2.5 group">
-            <span className="flex h-8 w-8 items-center justify-center rounded bg-[#0D0D0D] font-display text-sm font-extrabold text-white transition-colors group-hover:bg-[#FF0015]">
-              A
-            </span>
-            <span className="font-display text-sm sm:text-base font-extrabold tracking-tight uppercase">
-              AJAY<span className="text-[#FF0015]">.</span>
-            </span>
-          </a>
+          <BrandLogo />
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-bold tracking-widest uppercase">
             <a href="#bio" className="hover:text-[#FF0015] transition-colors">
@@ -574,9 +666,9 @@ export default function App() {
             <a href="#color" className="hover:text-[#FF0015] transition-colors">
               Color Grade
             </a>
-            <a href="#thumbnails" className="hover:text-[#FF0015] transition-colors">
+            {/* <a href="#thumbnails" className="hover:text-[#FF0015] transition-colors">
               Thumbnails
-            </a>
+            </a> */}
           </nav>
 
           <a
@@ -602,9 +694,9 @@ export default function App() {
           <a href="#color" className="hover:text-[#FF0015] transition-colors">
             Color Grade
           </a>
-          <a href="#thumbnails" className="hover:text-[#FF0015] transition-colors">
+          {/* <a href="#thumbnails" className="hover:text-[#FF0015] transition-colors">
             Thumbnails
-          </a>
+          </a> */}
         </nav>
       </header>
 
@@ -619,7 +711,7 @@ export default function App() {
                 <span className="h-2 w-2 rounded-full bg-[#FF0015] animate-ping" />
                 OPEN FOR INDIAN & INTERNATIONAL CLIENTS
               </span>
-              <span>2026 EDITION</span>
+              <span>2027 EDITION</span>
             </div>
 
             <div className="relative inline-block max-w-full">
@@ -690,12 +782,12 @@ export default function App() {
 
                 <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2F2F2]">
                   <img
-                    src="/ajay1.jpeg"
+                    src="/prt.PNG"
                     alt="Ajay Portrait"
                     className="h-full w-full object-cover object-top"
                   />
-                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/85 px-2 py-1 text-[10px] font-bold text-white uppercase">
-                    <span>AJAY_CUT.PRPROJ</span>
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/85 px-2 py-1 text-[10px] font-bold text-white">
+                    <span>editedbyajay</span>
                     <span className="text-[#FF0015]">REC ●</span>
                   </div>
                 </div>
@@ -718,13 +810,14 @@ export default function App() {
                   Hi, I'm Ajay — a Video Editor & Colorist.
                 </p>
                 <p>
-                  I turn raw footage into sharp, high-retention stories using clean pacing in
-                  Premiere Pro and film-style color grading in DaVinci Resolve.
+                  I turn your wedding and pre-wedding footage into romantic, cinematic films, with
+                  smooth pacing, soft film-style color grading, and music-synced cuts that make every
+                  moment feel special.
                 </p>
                 <p className="font-medium text-[#0D0D0D]">
                   Available for both <span className="text-[#FF0015] font-bold">Indian</span> and{' '}
                   <span className="text-[#FF0015] font-bold">International</span> clients—working
-                  across commercial ads, YouTube, music videos, and reels.
+                  across wedding films, pre-wedding shoots, highlight reels, and Instagram reels.
                 </p>
               </div>
 
@@ -733,7 +826,7 @@ export default function App() {
                   CORE FOCUS
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm font-semibold text-neutral-700">
-                  Cinematic Edits • Color Grading • Sound Design • High-Retention Reels
+                  Wedding Films • Pre-Wedding Edits • Color Grading • Highlight Reels • Instagram Reels
                 </p>
               </div>
             </div>
@@ -741,32 +834,35 @@ export default function App() {
             {/* Right Column: Software Badges & Experience */}
             <div className="md:col-span-4 space-y-5">
               <div>
-                <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase mb-3">
-                  SOFTWARE
-                </h3>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {[
-                    { code: 'Pr', name: 'Premiere Pro', bg: 'bg-[#00005B]', text: 'text-[#9999FF]' },
-                    { code: 'Dv', name: 'DaVinci Resolve', bg: 'bg-[#171717]', text: 'text-[#FF0015]' },
-                    { code: 'Ae', name: 'After Effects', bg: 'bg-[#00005B]', text: 'text-[#D291FF]' },
-                    { code: 'Ps', name: 'Photoshop', bg: 'bg-[#001E36]', text: 'text-[#31A8FF]' }
-                  ].map((tool) => (
-                    <div
-                      key={tool.code}
-                      className="flex items-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white p-2 shadow-[2px_2px_0px_#0D0D0D]"
-                    >
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded font-display text-sm font-extrabold ${tool.bg} ${tool.text}`}
-                      >
-                        {tool.code}
-                      </span>
-                      <span className="text-xs font-bold leading-tight text-[#0D0D0D]">
-                        {tool.name}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+  <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase mb-3">
+    SOFTWARE
+  </h3>
+  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+    {[
+      { name: 'Premiere Pro', logo: '/logos/premire_pro.jpg' },
+      { name: 'DaVinci Resolve', logo: '/logos/dr.png' },
+      { name: 'After Effects', logo: '/logos/adobe_ae.jpg' }
+    ].map((tool) => (
+      <div
+        key={tool.name}
+        className="flex items-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white p-2 shadow-[2px_2px_0px_#0D0D0D]"
+      >
+        <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded">
+          <Image
+            src={tool.logo}
+            alt={tool.name}
+            fill
+            sizes="36px"
+            className="object-contain"
+          />
+        </div>
+        <span className="text-xs font-bold leading-tight text-[#0D0D0D]">
+          {tool.name}
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
 
               <div className="space-y-3 border-t-2 border-[#0D0D0D]/15 pt-4">
                 <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase">
@@ -801,7 +897,7 @@ export default function App() {
                   'VIDEO EDITOR',
                   'COLORIST',
                   'AJAY',
-                  '2026',
+                  '2027',
                   'CINEMATIC CUTS',
                   'DAVINCI RESOLVE',
                   'VIDEO EDITOR',
@@ -833,7 +929,7 @@ export default function App() {
                 />
 
                 <div className="absolute bottom-4 sm:bottom-8 -right-2 sm:-right-6 rotate-6 rounded border-2 border-[#0D0D0D] bg-white px-2.5 sm:px-3.5 py-1 text-[10px] sm:text-xs font-extrabold tracking-wider text-[#0D0D0D] uppercase shadow-[3px_3px_0px_#FF0015]">
-                  AJAY • 2026
+                  AJAY • 2027
                 </div>
               </div>
             </div>
@@ -844,46 +940,51 @@ export default function App() {
       </section>
 
       {/* SECTION: "THE STU" POLAROIDS (LIGHT GRID PAPER) */}
-      <section id="stu" className="bg-grid-light py-14 sm:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="text-center mb-10 sm:mb-12">
-            <span className="text-xs font-extrabold tracking-[0.25em] text-[#FF0015] uppercase">
-              BEHIND THE TIMELINE
-            </span>
-            <h2 className="mt-1 font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-[#0D0D0D] uppercase">
-              THE STU
-            </h2>
+      <section id="stu" className="bg-grid-light py-14 sm:py-24 overflow-hidden">
+  <div className="mx-auto max-w-6xl px-4 sm:px-8">
+    <div className="text-center mb-10 sm:mb-14">
+      <span className="text-xs font-extrabold tracking-[0.25em] text-[#FF0015] uppercase">
+        BEHIND THE TIMELINE
+      </span>
+      <h2 className="mt-1 font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-[#0D0D0D] uppercase">
+        THE STU
+      </h2>
+    </div>
+
+    <div className="mx-auto grid max-w-md sm:max-w-xl md:max-w-none grid-cols-1 gap-9 sm:gap-10 md:gap-7 md:grid-cols-3 items-stretch">
+      {POLAROIDS.map((card) => (
+        <div
+          key={card.id}
+          className={`group relative flex flex-col justify-between transform ${card.tilt} cursor-pointer rounded-sm border border-neutral-300 bg-white p-3 sm:p-3.5 pb-5 sm:pb-6 shadow-[0_14px_30px_rgba(0,0,0,0.14)] transition-all duration-300 hover:rotate-0 hover:scale-[1.03] hover:z-10 hover:shadow-[0_22px_45px_rgba(255,0,21,0.2)]`}
+        >
+          {/* Masking Tape Accent */}
+          <div className="absolute -top-3 left-1/2 z-10 h-5 sm:h-6 w-16 sm:w-20 -translate-x-1/2 rotate-1 bg-amber-100/85 border border-amber-200/60 shadow-xs" />
+
+          {/* Responsive 4:3 Image Container */}
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-900">
+            <Image
+              src={card.image}
+              alt={card.author}
+              fill
+              sizes="(max-width: 640px) 92vw, (max-width: 768px) 540px, 33vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
           </div>
 
-          <div className="mx-auto grid max-w-sm sm:max-w-none grid-cols-1 gap-10 md:gap-8 md:grid-cols-3 items-center">
-            {POLAROIDS.map((card) => (
-              <div
-                key={card.id}
-                className={`group relative transform ${card.tilt} cursor-pointer rounded-sm border border-neutral-300 bg-white p-3.5 pb-6 shadow-[0_14px_30px_rgba(0,0,0,0.14)] transition-all duration-300 hover:rotate-0 hover:scale-105 hover:z-10 hover:shadow-[0_22px_45px_rgba(255,0,21,0.2)]`}
-              >
-                <div className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-1 bg-amber-100/80 border border-amber-200/60 shadow-xs" />
-
-                <div className="aspect-square w-full overflow-hidden bg-neutral-900">
-                  <img
-                    src={card.image}
-                    alt={card.author}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-
-                <div className="mt-4 px-1 text-center">
-                  <p className="font-hand text-xl sm:text-2xl font-bold leading-snug text-[#0D0D0D]">
-                    {card.quote}
-                  </p>
-                  <p className="mt-1 font-hand text-lg font-semibold text-[#FF0015]">
-                    {card.author}
-                  </p>
-                </div>
-              </div>
-            ))}
+          {/* Handwritten Caption */}
+          <div className="mt-4 px-1 text-center">
+            <p className="font-hand text-xl sm:text-2xl font-bold leading-snug text-[#0D0D0D]">
+              {card.quote}
+            </p>
+            <p className="mt-1.5 font-hand text-base sm:text-lg font-semibold text-[#FF0015]">
+              {card.author}
+            </p>
           </div>
         </div>
-      </section>
+      ))}
+    </div>
+  </div>
+</section>
 
       <MarqueeStrip />
 
@@ -899,12 +1000,12 @@ export default function App() {
             <div className="relative z-10">
               <ViewfinderHeader
                 subtitle="SELECTED WORKS • 2025—2026"
-                title="CINEMATIC EDITS & REELS"
+                title="PRE-WEDDING, WEDDING TRAILER & REELS"
                 lightText
               />
 
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-                {['All', 'Commercial', 'Music Video', 'Reels'].map((cat) => (
+                {['All', 'Wedding', 'Commercial', 'Music Video', 'Reels'].map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
@@ -928,12 +1029,21 @@ export default function App() {
                 onClick={() => setActiveModalProject(project)}
                 className="group cursor-pointer overflow-hidden rounded-xl border-2 border-[#262626] bg-[#141414] transition-all duration-300 hover:-translate-y-1 hover:border-[#FF0015] hover:shadow-[0_12px_32px_rgba(255,0,21,0.22)]"
               >
-                <div className="relative aspect-video w-full overflow-hidden bg-black">
-                  <img
-                    src={project.thumbnail}
-                    alt={project.title}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#141414]">
+  <Image
+    src={project.thumbnail}
+    alt={project.title}
+    fill
+    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+    className="object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+  />
+
+  <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+    <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-[#FF0015] text-white shadow-[0_0_24px_rgba(255,0,21,0.7)]">
+      <Play className="h-6 w-6 fill-current ml-0.5" />
+    </span>
+  </div>
+
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
                   <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex max-w-[65%] flex-wrap items-center gap-1.5 sm:gap-2">
@@ -1080,11 +1190,11 @@ export default function App() {
           <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-4 px-1 sm:px-0">
             {/* Email -> Opens Mail App */}
             <a
-              href="mailto:ajay.edits@example.com?subject=Video%20Editing%20Inquiry"
+              href="mailto:ajaykumar9113445926@gmail.com?subject=Video%20Editing%20Inquiry"
               className="group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#FF0015] hover:text-white"
             >
               <Mail className="h-4 w-4 shrink-0 text-[#FF0015] group-hover:text-white" />
-              <span className="break-all">ajay.edits@example.com</span>
+              <span className="break-all">ajaykumar9113445926@gmail.com</span>
               <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
             </a>
 
@@ -1149,19 +1259,33 @@ export default function App() {
             </button>
 
             <div className="relative aspect-video w-full bg-black">
-              <img
-                src={activeModalProject.thumbnail}
-                alt={activeModalProject.title}
-                className="h-full w-full object-cover opacity-80"
-              />
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 p-4 sm:p-6 text-center">
-                <span className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#FF0015] text-white shadow-lg animate-pulse">
-                  <Play className="h-6 w-6 sm:h-7 sm:w-7 fill-current ml-0.5" />
-                </span>
-                <p className="mt-3 rounded bg-black/80 px-3 py-1 text-[10px] sm:text-xs font-bold tracking-widest text-neutral-200 uppercase">
-                  PREVIEW REEL • {activeModalProject.duration} • {activeModalProject.fps}
-                </p>
-              </div>
+              {activeModalProject.videoUrl ? (
+                <iframe
+                  src={activeModalProject.videoUrl}
+                  title={activeModalProject.title}
+                  allow="autoplay; fullscreen"
+                  allowFullScreen
+                  className="h-full w-full border-0"
+                />
+              ) : (
+                <>
+                  <Image
+                    src={activeModalProject.thumbnail}
+                    alt={activeModalProject.title}
+                    fill
+                    sizes="100vw"
+                    className="object-contain"
+                  />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 p-4 sm:p-6 text-center">
+                    <span className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#FF0015] text-white shadow-lg animate-pulse">
+                      <Play className="h-6 w-6 sm:h-7 sm:w-7 fill-current ml-0.5" />
+                    </span>
+                    <p className="mt-3 rounded bg-black/80 px-3 py-1 text-[10px] sm:text-xs font-bold tracking-widest text-neutral-200 uppercase">
+                      PREVIEW REEL • {activeModalProject.duration} • {activeModalProject.fps}
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="p-4 sm:p-6">
