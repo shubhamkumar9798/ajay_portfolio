@@ -1,4 +1,8 @@
 'use client'
+// app/layout.tsx
+import type { Metadata } from "next";
+
+
 import React, { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import {
