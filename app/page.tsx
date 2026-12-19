@@ -64,7 +64,7 @@ const EDIT_PROJECTS: EditProject[] = [
   {
     id: 1,
     title: 'SANSKRITI & MANTOSH — OUR WEDDING STORY',
-    category: 'Wedding',
+    category: 'Wedding Trailer',
     duration: '03:45',
     software: 'Premiere Pro + DaVinci',
     client: 'TWM Production',
@@ -550,6 +550,205 @@ const BrandLogo = () => {
 };
 
 // ============================================================================
+// INTERACTION LAYER (additive)
+// ============================================================================
+
+const isDesktopPointer = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+const Reveal = ({
+  children,
+  delay = 0,
+  className = ''
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`reveal ${shown ? 'reveal-in' : ''} ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
+
+const ScrollProgress = () => {
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const p = h > 0 ? window.scrollY / h : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  return (
+    <div className="pointer-events-none fixed top-0 left-0 z-[70] h-[3px] w-full">
+      <div
+        ref={barRef}
+        style={{ transform: 'scaleX(0)', transformOrigin: 'left center' }}
+        className="h-full w-full bg-[#FF0015] shadow-[0_0_10px_#FF0015]"
+      />
+    </div>
+  );
+};
+
+const CustomCursor = () => {
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isDesktopPointer() || !dotRef.current || !ringRef.current) return;
+    const dot = dotRef.current;
+    const ring = ringRef.current;
+
+    gsap.set([dot, ring], { xPercent: -50, yPercent: -50, opacity: 0 });
+    const dx = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'power3.out' });
+    const dy = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'power3.out' });
+    const rx = gsap.quickTo(ring, 'x', { duration: 0.35, ease: 'power3.out' });
+    const ry = gsap.quickTo(ring, 'y', { duration: 0.35, ease: 'power3.out' });
+
+    const onMove = (e: MouseEvent) => {
+      gsap.to([dot, ring], { opacity: 1, duration: 0.2, overwrite: 'auto' });
+      dx(e.clientX);
+      dy(e.clientY);
+      rx(e.clientX);
+      ry(e.clientY);
+    };
+    const onOver = (e: MouseEvent) => {
+      const hot = (e.target as HTMLElement).closest('a, button, [data-cursor]');
+      gsap.to(ring, {
+        scale: hot ? 1.9 : 1,
+        backgroundColor: hot ? 'rgba(255,0,21,0.12)' : 'rgba(255,0,21,0)',
+        duration: 0.25,
+        ease: 'power2.out'
+      });
+    };
+    const onLeaveWindow = () => gsap.to([dot, ring], { opacity: 0, duration: 0.2 });
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseover', onOver);
+    document.documentElement.addEventListener('mouseleave', onLeaveWindow);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseover', onOver);
+      document.documentElement.removeEventListener('mouseleave', onLeaveWindow);
+    };
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={ringRef}
+        className="pointer-events-none fixed top-0 left-0 z-[80] hidden h-9 w-9 rounded-full border-2 border-[#FF0015] md:block"
+      />
+      <div
+        ref={dotRef}
+        className="pointer-events-none fixed top-0 left-0 z-[80] hidden h-1.5 w-1.5 rounded-full bg-[#FF0015] md:block"
+      />
+    </>
+  );
+};
+
+const Magnetic = ({ children }: { children: React.ReactNode }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  const onMove = (e: React.MouseEvent<HTMLSpanElement>) => {
+    if (!ref.current || !isDesktopPointer()) return;
+    const r = ref.current.getBoundingClientRect();
+    gsap.to(ref.current, {
+      x: (e.clientX - r.left - r.width / 2) * 0.3,
+      y: (e.clientY - r.top - r.height / 2) * 0.3,
+      duration: 0.3,
+      ease: 'power2.out'
+    });
+  };
+  const onLeave = () =>
+    gsap.to(ref.current, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.5)' });
+
+  return (
+    <span ref={ref} onMouseMove={onMove} onMouseLeave={onLeave} className="inline-block">
+      {children}
+    </span>
+  );
+};
+
+const TiltCard = ({ children }: { children: React.ReactNode }) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!ref.current || !isDesktopPointer()) return;
+    const r = ref.current.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    gsap.to(ref.current, {
+      rotateY: px * 8,
+      rotateX: -py * 8,
+      transformPerspective: 900,
+      duration: 0.3,
+      ease: 'power2.out'
+    });
+  };
+  const onLeave = () =>
+    gsap.to(ref.current, { rotateX: 0, rotateY: 0, duration: 0.5, ease: 'power3.out' });
+
+  return (
+    <div ref={ref} onMouseMove={onMove} onMouseLeave={onLeave} className="will-change-transform">
+      {children}
+    </div>
+  );
+};
+
+const FloatingWhatsApp = ({ visible }: { visible: boolean }) => (
+  <a
+    href="https://wa.me/916201351331?text=Hi%20Ajay,%20I%20saw%20your%20portfolio%20and%20want%20to%20discuss%20an%20edit."
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chat on WhatsApp"
+    style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
+    className={`fixed right-4 z-[60] md:hidden inline-flex items-center gap-2 rounded-full border-2 border-[#0D0D0D] bg-[#25D366] px-4 py-3 text-xs font-extrabold tracking-wider text-[#0D0D0D] uppercase shadow-[3px_3px_0px_#0D0D0D] transition-all duration-300 active:scale-95 ${
+      visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'
+    }`}
+  >
+    <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-[#25D366]/50" />
+    <MessageCircle className="h-4 w-4" />
+    <span>Let&apos;s talk</span>
+  </a>
+);
+
+// ============================================================================
 // MAIN APPLICATION
 // ============================================================================
 
@@ -571,6 +770,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F2F2F2] text-[#0D0D0D] font-sans selection:bg-[#FF0015] selection:text-white">
+      <ScrollProgress />
+      <CustomCursor />
+      <div className="grain pointer-events-none fixed inset-0 z-[45]" />
+      <FloatingWhatsApp visible={scrollY > 500} />
+
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
 
@@ -646,6 +850,58 @@ export default function App() {
 .group:hover .logo-glitch {
   animation: rgb-split 0.32s steps(2, end) infinite;
 }
+
+        /* ---------- reveal on scroll ---------- */
+        .reveal {
+          opacity: 0;
+          transform: translateY(28px);
+          transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+                      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+        .reveal-in { opacity: 1; transform: none; }
+
+        /* ---------- film grain ---------- */
+        .grain {
+          background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+          opacity: 0.05;
+          mix-blend-mode: multiply;
+        }
+
+        /* ---------- shine sweep on CTA ---------- */
+        .shine { position: relative; overflow: hidden; }
+        .shine::after {
+          content: '';
+          position: absolute;
+          top: 0; left: -80%;
+          width: 50%; height: 100%;
+          background: linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent);
+          transform: skewX(-20deg);
+          animation: shine-sweep 3.2s ease-in-out infinite;
+        }
+        @keyframes shine-sweep {
+          0%, 55% { left: -80%; }
+          100% { left: 140%; }
+        }
+
+        /* ---------- modal pop ---------- */
+        @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes modal-pop {
+          from { opacity: 0; transform: translateY(24px) scale(0.96); }
+          to { opacity: 1; transform: none; }
+        }
+        .modal-backdrop { animation: backdrop-in 0.25s ease-out both; }
+        .modal-panel { animation: modal-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+        /* ---------- tap feedback for phones ---------- */
+        @media (hover: none) {
+          .tap-press:active { transform: scale(0.97); transition: transform 0.12s ease; }
+        }
+
+        /* ---------- respect reduced motion ---------- */
+        @media (prefers-reduced-motion: reduce) {
+          .reveal { opacity: 1; transform: none; transition: none; }
+          .shine::after, .modal-backdrop, .modal-panel { animation: none; }
+        }
       `}</style>
 
       {/* TOP STICKY EDITORIAL NAV BAR */}
@@ -663,21 +919,23 @@ export default function App() {
             <a href="#edits" className="hover:text-[#FF0015] transition-colors">
               Edits
             </a>
-            <a href="#color" className="hover:text-[#FF0015] transition-colors">
+            {/* <a href="#color" className="hover:text-[#FF0015] transition-colors">
               Color Grade
-            </a>
+            </a> */}
             {/* <a href="#thumbnails" className="hover:text-[#FF0015] transition-colors">
               Thumbnails
             </a> */}
           </nav>
 
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-1.5 rounded border-2 border-[#0D0D0D] bg-[#FF0015] px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold tracking-wider text-white uppercase shadow-[3px_3px_0px_#0D0D0D] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#0D0D0D]"
-          >
-            <span>Book Edit</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
+          <Magnetic>
+            <a
+              href="#contact"
+              className="shine inline-flex items-center gap-1.5 rounded border-2 border-[#0D0D0D] bg-[#FF0015] px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold tracking-wider text-white uppercase shadow-[3px_3px_0px_#0D0D0D] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#0D0D0D]"
+            >
+              <span>Book Edit</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </Magnetic>
         </div>
 
         {/* Mobile-only scrollable nav (same links as desktop nav) */}
@@ -691,9 +949,9 @@ export default function App() {
           <a href="#edits" className="hover:text-[#FF0015] transition-colors">
             Edits
           </a>
-          <a href="#color" className="hover:text-[#FF0015] transition-colors">
+          {/* <a href="#color" className="hover:text-[#FF0015] transition-colors">
             Color Grade
-          </a>
+          </a> */}
           {/* <a href="#thumbnails" className="hover:text-[#FF0015] transition-colors">
             Thumbnails
           </a> */}
@@ -769,118 +1027,124 @@ export default function App() {
           {/* 3-COLUMN BENTO BIO (CRISP & CONCISE) */}
           <div id="bio" className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-12 items-start">
             {/* Left Column: Editorial Portrait Frame with Crop Handles */}
-            <div className="md:col-span-3 flex justify-center">
-              <div className="relative w-56 sm:w-64 border-2 border-[#FF0015]/70 bg-white p-2 shadow-md">
-                <span className="absolute -top-1.5 -left-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
-                <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
-                <span className="absolute -top-1.5 -right-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
-                <span className="absolute top-1/2 -left-1.5 -translate-y-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
-                <span className="absolute top-1/2 -right-1.5 -translate-y-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
-                <span className="absolute -bottom-1.5 -left-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
-                <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
-                <span className="absolute -bottom-1.5 -right-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+            <Reveal className="md:col-span-3">
+              <div className="flex justify-center">
+                <div className="relative w-56 sm:w-64 border-2 border-[#FF0015]/70 bg-white p-2 shadow-md">
+                  <span className="absolute -top-1.5 -left-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                  <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                  <span className="absolute -top-1.5 -right-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                  <span className="absolute top-1/2 -left-1.5 -translate-y-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                  <span className="absolute top-1/2 -right-1.5 -translate-y-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                  <span className="absolute -bottom-1.5 -left-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                  <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
+                  <span className="absolute -bottom-1.5 -right-1.5 h-3 w-3 border-2 border-[#0D0D0D] bg-white" />
 
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2F2F2]">
-                  <img
-                    src="/prt.PNG"
-                    alt="Ajay Portrait"
-                    className="h-full w-full object-cover object-top"
-                  />
-                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/85 px-2 py-1 text-[10px] font-bold text-white">
-                    <span>editedbyajay</span>
-                    <span className="text-[#FF0015]">REC ●</span>
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2F2F2]">
+                    <img
+                      src="/prt.PNG"
+                      alt="Ajay Portrait"
+                      className="h-full w-full object-cover object-top"
+                    />
+                    <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/85 px-2 py-1 text-[10px] font-bold text-white">
+                      <span>editedbyajay</span>
+                      <span className="text-[#FF0015]">REC ●</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </Reveal>
 
             {/* Center Column: Short, Punchy HELLO Intro */}
-            <div className="md:col-span-5 space-y-4">
-              <div>
-                <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0D0D0D] uppercase">
-                  HELLO<span className="text-[#FF0015]">.</span>
-                </h2>
-                <p className="mt-1 font-hand text-2xl font-bold text-[#FF0015]">
-                  Crafting Cinematic Stories
-                </p>
-              </div>
-
-              <div className="space-y-3 text-sm sm:text-base leading-relaxed text-neutral-800">
-                <p className="font-bold text-[#0D0D0D]">
-                  Hi, I'm Ajay — a Video Editor & Colorist.
-                </p>
-                <p>
-                  I turn your wedding and pre-wedding footage into romantic, cinematic films, with
-                  smooth pacing, soft film-style color grading, and music-synced cuts that make every
-                  moment feel special.
-                </p>
-                <p className="font-medium text-[#0D0D0D]">
-                  Available for both <span className="text-[#FF0015] font-bold">Indian</span> and{' '}
-                  <span className="text-[#FF0015] font-bold">International</span> clients—working
-                  across wedding films, pre-wedding shoots, highlight reels, and Instagram reels.
-                </p>
-              </div>
-
-              <div className="border-t-2 border-[#0D0D0D]/15 pt-4">
-                <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase">
-                  CORE FOCUS
-                </h3>
-                <p className="mt-1 text-xs sm:text-sm font-semibold text-neutral-700">
-                  Wedding Films • Pre-Wedding Edits • Color Grading • Highlight Reels • Instagram Reels
-                </p>
-              </div>
-            </div>
-
-            {/* Right Column: Software Badges & Experience */}
-            <div className="md:col-span-4 space-y-5">
-              <div>
-  <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase mb-3">
-    SOFTWARE
-  </h3>
-  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-    {[
-      { name: 'Premiere Pro', logo: '/logos/premire_pro.jpg' },
-      { name: 'DaVinci Resolve', logo: '/logos/dr.png' },
-      { name: 'After Effects', logo: '/logos/adobe_ae.jpg' }
-    ].map((tool) => (
-      <div
-        key={tool.name}
-        className="flex items-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white p-2 shadow-[2px_2px_0px_#0D0D0D]"
-      >
-        <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded">
-          <Image
-            src={tool.logo}
-            alt={tool.name}
-            fill
-            sizes="36px"
-            className="object-contain"
-          />
-        </div>
-        <span className="text-xs font-bold leading-tight text-[#0D0D0D]">
-          {tool.name}
-        </span>
-      </div>
-    ))}
-  </div>
-</div>
-
-              <div className="space-y-3 border-t-2 border-[#0D0D0D]/15 pt-4">
-                <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase">
-                  EXPERIENCE
-                </h3>
-                <div className="rounded-lg border-2 border-[#0D0D0D] bg-white p-3 shadow-[3px_3px_0px_#FF0015]">
-                  <span className="inline-block rounded bg-[#FF0015] px-2 py-0.5 text-[10px] font-extrabold text-white uppercase">
-                    2023 — PRESENT
-                  </span>
-                  <p className="mt-1.5 text-sm font-extrabold text-[#0D0D0D]">
-                    Freelance Video Editor & Colorist
+            <Reveal delay={120} className="md:col-span-5">
+              <div className="space-y-4">
+                <div>
+                  <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0D0D0D] uppercase">
+                    HELLO<span className="text-[#FF0015]">.</span>
+                  </h2>
+                  <p className="mt-1 font-hand text-2xl font-bold text-[#FF0015]">
+                    Crafting Cinematic Stories
                   </p>
-                  <p className="text-xs text-neutral-600">
-                    India & Global Clients • Commercials, YouTube & Reels
+                </div>
+
+                <div className="space-y-3 text-sm sm:text-base leading-relaxed text-neutral-800">
+                  <p className="font-bold text-[#0D0D0D]">
+                    Hi, I'm Ajay — a Video Editor & Colorist.
+                  </p>
+                  <p>
+                    I turn your wedding and pre-wedding footage into romantic, cinematic films, with
+                    smooth pacing, soft film-style color grading, and music-synced cuts that make every
+                    moment feel special.
+                  </p>
+                  <p className="font-medium text-[#0D0D0D]">
+                    Available for both <span className="text-[#FF0015] font-bold">Indian</span> and{' '}
+                    <span className="text-[#FF0015] font-bold">International</span> clients—working
+                    across wedding films, pre-wedding shoots, highlight reels, and Instagram reels.
+                  </p>
+                </div>
+
+                <div className="border-t-2 border-[#0D0D0D]/15 pt-4">
+                  <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase">
+                    CORE FOCUS
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm font-semibold text-neutral-700">
+                    Wedding Films • Pre-Wedding Edits • Color Grading • Highlight Reels • Instagram Reels
                   </p>
                 </div>
               </div>
-            </div>
+            </Reveal>
+
+            {/* Right Column: Software Badges & Experience */}
+            <Reveal delay={240} className="md:col-span-4">
+              <div className="space-y-5">
+                <div>
+                  <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase mb-3">
+                    SOFTWARE
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {[
+                      { name: 'Premiere Pro', logo: '/logos/premire_pro.jpg' },
+                      { name: 'DaVinci Resolve', logo: '/logos/dr.png' },
+                      { name: 'After Effects', logo: '/logos/adobe_ae.jpg' }
+                    ].map((tool) => (
+                      <div
+                        key={tool.name}
+                        className="flex items-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white p-2 shadow-[2px_2px_0px_#0D0D0D]"
+                      >
+                        <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded">
+                          <Image
+                            src={tool.logo}
+                            alt={tool.name}
+                            fill
+                            sizes="36px"
+                            className="object-contain"
+                          />
+                        </div>
+                        <span className="text-xs font-bold leading-tight text-[#0D0D0D]">
+                          {tool.name}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-3 border-t-2 border-[#0D0D0D]/15 pt-4">
+                  <h3 className="font-display text-sm font-extrabold tracking-wider text-[#0D0D0D] uppercase">
+                    EXPERIENCE
+                  </h3>
+                  <div className="rounded-lg border-2 border-[#0D0D0D] bg-white p-3 shadow-[3px_3px_0px_#FF0015]">
+                    <span className="inline-block rounded bg-[#FF0015] px-2 py-0.5 text-[10px] font-extrabold text-white uppercase">
+                      2023 — PRESENT
+                    </span>
+                    <p className="mt-1.5 text-sm font-extrabold text-[#0D0D0D]">
+                      Freelance Video Editor & Colorist
+                    </p>
+                    <p className="text-xs text-neutral-600">
+                      India & Global Clients • Commercials, YouTube & Reels
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
           </div>
         </div>
 
@@ -941,50 +1205,53 @@ export default function App() {
 
       {/* SECTION: "THE STU" POLAROIDS (LIGHT GRID PAPER) */}
       <section id="stu" className="bg-grid-light py-14 sm:py-24 overflow-hidden">
-  <div className="mx-auto max-w-6xl px-4 sm:px-8">
-    <div className="text-center mb-10 sm:mb-14">
-      <span className="text-xs font-extrabold tracking-[0.25em] text-[#FF0015] uppercase">
-        BEHIND THE TIMELINE
-      </span>
-      <h2 className="mt-1 font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-[#0D0D0D] uppercase">
-        THE STU
-      </h2>
-    </div>
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
+          <Reveal>
+            <div className="text-center mb-10 sm:mb-14">
+              <span className="text-xs font-extrabold tracking-[0.25em] text-[#FF0015] uppercase">
+                BEHIND THE TIMELINE
+              </span>
+              <h2 className="mt-1 font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-[#0D0D0D] uppercase">
+                THE STU
+              </h2>
+            </div>
+          </Reveal>
 
-    <div className="mx-auto grid max-w-md sm:max-w-xl md:max-w-none grid-cols-1 gap-9 sm:gap-10 md:gap-7 md:grid-cols-3 items-stretch">
-      {POLAROIDS.map((card) => (
-        <div
-          key={card.id}
-          className={`group relative flex flex-col justify-between transform ${card.tilt} cursor-pointer rounded-sm border border-neutral-300 bg-white p-3 sm:p-3.5 pb-5 sm:pb-6 shadow-[0_14px_30px_rgba(0,0,0,0.14)] transition-all duration-300 hover:rotate-0 hover:scale-[1.03] hover:z-10 hover:shadow-[0_22px_45px_rgba(255,0,21,0.2)]`}
-        >
-          {/* Masking Tape Accent */}
-          <div className="absolute -top-3 left-1/2 z-10 h-5 sm:h-6 w-16 sm:w-20 -translate-x-1/2 rotate-1 bg-amber-100/85 border border-amber-200/60 shadow-xs" />
+          <div className="mx-auto grid max-w-md sm:max-w-xl md:max-w-none grid-cols-1 gap-9 sm:gap-10 md:gap-7 md:grid-cols-3 items-stretch">
+            {POLAROIDS.map((card, i) => (
+              <Reveal key={card.id} delay={i * 120} className="h-full">
+                <div
+                  className={`tap-press group relative flex h-full flex-col justify-between transform ${card.tilt} cursor-pointer rounded-sm border border-neutral-300 bg-white p-3 sm:p-3.5 pb-5 sm:pb-6 shadow-[0_14px_30px_rgba(0,0,0,0.14)] transition-all duration-300 hover:rotate-0 hover:scale-[1.03] hover:z-10 hover:shadow-[0_22px_45px_rgba(255,0,21,0.2)]`}
+                >
+                  {/* Masking Tape Accent */}
+                  <div className="absolute -top-3 left-1/2 z-10 h-5 sm:h-6 w-16 sm:w-20 -translate-x-1/2 rotate-1 bg-amber-100/85 border border-amber-200/60 shadow-xs" />
 
-          {/* Responsive 4:3 Image Container */}
-          <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-900">
-            <Image
-              src={card.image}
-              alt={card.author}
-              fill
-              sizes="(max-width: 640px) 92vw, (max-width: 768px) 540px, 33vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          </div>
+                  {/* Responsive 4:3 Image Container */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-900">
+                    <Image
+                      src={card.image}
+                      alt={card.author}
+                      fill
+                      sizes="(max-width: 640px) 92vw, (max-width: 768px) 540px, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
 
-          {/* Handwritten Caption */}
-          <div className="mt-4 px-1 text-center">
-            <p className="font-hand text-xl sm:text-2xl font-bold leading-snug text-[#0D0D0D]">
-              {card.quote}
-            </p>
-            <p className="mt-1.5 font-hand text-base sm:text-lg font-semibold text-[#FF0015]">
-              {card.author}
-            </p>
+                  {/* Handwritten Caption */}
+                  <div className="mt-4 px-1 text-center">
+                    <p className="font-hand text-xl sm:text-2xl font-bold leading-snug text-[#0D0D0D]">
+                      {card.quote}
+                    </p>
+                    <p className="mt-1.5 font-hand text-base sm:text-lg font-semibold text-[#FF0015]">
+                      {card.author}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
-      ))}
-    </div>
-  </div>
-</section>
+      </section>
 
       <MarqueeStrip />
 
@@ -998,18 +1265,19 @@ export default function App() {
               className="absolute inset-0 h-full w-full object-cover opacity-20 blur-[2px]"
             />
             <div className="relative z-10">
-              <ViewfinderHeader
-                subtitle="SELECTED WORKS • 2025—2026"
-                title="PRE-WEDDING, WEDDING TRAILER & REELS"
-                lightText
-              />
+              <Reveal>
+                <ViewfinderHeader
+                  title="SELECTED CUTS"
+                  subtitle="WEDDINGS • COMMERCIALS • MUSIC VIDEOS • REELS"
+                />
+              </Reveal>
 
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-                {['All', 'Wedding', 'Commercial', 'Music Video', 'Reels'].map((cat) => (
+                {['All', 'Wedding Trailer', 'Pre-Wedding', 'Reels'].map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
-                    className={`rounded-full border-2 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-extrabold tracking-wider uppercase transition-all cursor-pointer ${
+                    className={`tap-press rounded-full border-2 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-extrabold tracking-wider uppercase transition-all cursor-pointer ${
                       selectedCategory === cat
                         ? 'border-[#FF0015] bg-[#FF0015] text-white shadow-[0_0_16px_rgba(255,0,21,0.5)]'
                         : 'border-white/25 bg-black/60 text-neutral-300 hover:border-white hover:text-white'
@@ -1023,62 +1291,65 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:gap-7 md:grid-cols-2">
-            {filteredEdits.map((project) => (
-              <div
-                key={project.id}
-                onClick={() => setActiveModalProject(project)}
-                className="group cursor-pointer overflow-hidden rounded-xl border-2 border-[#262626] bg-[#141414] transition-all duration-300 hover:-translate-y-1 hover:border-[#FF0015] hover:shadow-[0_12px_32px_rgba(255,0,21,0.22)]"
-              >
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#141414]">
-  <Image
-    src={project.thumbnail}
-    alt={project.title}
-    fill
-    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-    className="object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-  />
+            {filteredEdits.map((project, i) => (
+              <Reveal key={project.id} delay={i * 90}>
+                <TiltCard>
+                  <div
+                    onClick={() => setActiveModalProject(project)}
+                    className="tap-press group cursor-pointer overflow-hidden rounded-xl border-2 border-[#262626] bg-[#141414] transition-all duration-300 hover:-translate-y-1 hover:border-[#FF0015] hover:shadow-[0_12px_32px_rgba(255,0,21,0.22)]"
+                  >
+                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#141414]">
+                      <Image
+                        src={project.thumbnail}
+                        alt={project.title}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
 
-  <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-    <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-[#FF0015] text-white shadow-[0_0_24px_rgba(255,0,21,0.7)]">
-      <Play className="h-6 w-6 fill-current ml-0.5" />
-    </span>
-  </div>
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-[#FF0015] text-white shadow-[0_0_24px_rgba(255,0,21,0.7)]">
+                          <Play className="h-6 w-6 fill-current ml-0.5" />
+                        </span>
+                      </div>
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-                  <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex max-w-[65%] flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span className="rounded bg-[#FF0015] px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-extrabold tracking-wider text-white uppercase">
-                      {project.software}
-                    </span>
-                    <span className="rounded bg-black/80 border border-white/15 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-bold text-neutral-200">
-                      {project.category}
-                    </span>
-                  </div>
+                      <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex max-w-[65%] flex-wrap items-center gap-1.5 sm:gap-2">
+                        <span className="rounded bg-[#FF0015] px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-extrabold tracking-wider text-white uppercase">
+                          {project.software}
+                        </span>
+                        <span className="rounded bg-black/80 border border-white/15 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-bold text-neutral-200">
+                          {project.category}
+                        </span>
+                      </div>
 
-                  <span className="absolute top-2 right-2 sm:top-3 sm:right-3 inline-flex items-center gap-1 rounded bg-black/85 border border-white/15 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-bold text-white">
-                    <Clock className="h-3 w-3 text-[#FF0015]" />
-                    {project.duration}
-                  </span>
+                      <span className="absolute top-2 right-2 sm:top-3 sm:right-3 inline-flex items-center gap-1 rounded bg-black/85 border border-white/15 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-bold text-white">
+                        <Clock className="h-3 w-3 text-[#FF0015]" />
+                        {project.duration}
+                      </span>
 
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-white bg-[#FF0015]/90 text-white shadow-xl transition-transform duration-300 group-hover:scale-110">
-                      <Play className="h-5 w-5 sm:h-6 sm:w-6 fill-current ml-0.5" />
-                    </span>
-                  </div>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-white bg-[#FF0015]/90 text-white shadow-xl transition-transform duration-300 group-hover:scale-110">
+                          <Play className="h-5 w-5 sm:h-6 sm:w-6 fill-current ml-0.5" />
+                        </span>
+                      </div>
 
-                  <div className="absolute bottom-2 left-3 right-3 sm:bottom-3 sm:left-4 sm:right-4 flex items-end justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[9px] sm:text-[11px] font-bold tracking-widest text-neutral-300 uppercase">
-                        {project.client} • {project.fps}
-                      </p>
-                      <h3 className="font-display text-sm sm:text-xl font-extrabold text-white tracking-tight leading-tight">
-                        {project.title}
-                      </h3>
+                      <div className="absolute bottom-2 left-3 right-3 sm:bottom-3 sm:left-4 sm:right-4 flex items-end justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[9px] sm:text-[11px] font-bold tracking-widest text-neutral-300 uppercase">
+                            {project.client} • {project.fps}
+                          </p>
+                          <h3 className="font-display text-sm sm:text-xl font-extrabold text-white tracking-tight leading-tight">
+                            {project.title}
+                          </h3>
+                        </div>
+                        <Maximize2 className="h-5 w-5 shrink-0 text-white/70 group-hover:text-[#FF0015] transition-colors" />
+                      </div>
                     </div>
-                    <Maximize2 className="h-5 w-5 shrink-0 text-white/70 group-hover:text-[#FF0015] transition-colors" />
                   </div>
-                </div>
-              </div>
+                </TiltCard>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -1097,7 +1368,7 @@ export default function App() {
       />
 
       {/* SECTION 02: INTERACTIVE COLOR GRADING (DARK GRID CANVAS) */}
-      <section id="color" className="bg-grid-dark py-14 sm:py-24 text-white">
+      {/* <section id="color" className="bg-grid-dark py-14 sm:py-24 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
           <div className="mb-10 sm:mb-12">
             <ViewfinderHeader
@@ -1113,12 +1384,12 @@ export default function App() {
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
 
       <TornPaperDivider topColor="#0D0D0D" bottomColor="#F2F2F2" />
 
       {/* SECTION 03: THUMBNAILS & VISUALS (LIGHT GRID CANVAS) */}
-      <section id="thumbnails" className="bg-grid-light py-14 sm:py-24">
+      {/* <section id="thumbnails" className="bg-grid-light py-14 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
           <div className="mb-10 sm:mb-12">
             <ViewfinderHeader
@@ -1163,7 +1434,7 @@ export default function App() {
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
 
       <MarqueeStrip />
 
@@ -1177,61 +1448,65 @@ export default function App() {
           </div>
 
           {/* FIX: smaller fluid size so GRACIAS fits fully inside the phone screen */}
-          <h2 className="mx-auto max-w-full px-2 font-display text-[10vw] lg:text-8xl font-extrabold tracking-tight text-[#0D0D0D] uppercase leading-[1.05] whitespace-nowrap">
-            GRACIAS<span className="text-[#FF0015]">.</span>
-          </h2>
+          <Reveal>
+            <h2 className="mx-auto max-w-full px-2 font-display text-[10vw] lg:text-8xl font-extrabold tracking-tight text-[#0D0D0D] uppercase leading-[1.05] whitespace-nowrap">
+              GRACIAS<span className="text-[#FF0015]">.</span>
+            </h2>
 
-          <p className="mx-auto mt-4 max-w-lg text-sm sm:text-base font-medium text-neutral-700">
-            Working with Indian &amp; International clients. Tap below to email, message on
-            WhatsApp, call, or connect on Instagram.
-          </p>
+            <p className="mx-auto mt-4 max-w-lg text-sm sm:text-base font-medium text-neutral-700">
+              Working with Indian &amp; International clients. Tap below to email, message on
+              WhatsApp, call, or connect on Instagram.
+            </p>
+          </Reveal>
 
           {/* Direct Action Links */}
-          <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-4 px-1 sm:px-0">
-            {/* Email -> Opens Mail App */}
-            <a
-              href="mailto:ajaykumar9113445926@gmail.com?subject=Video%20Editing%20Inquiry"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#FF0015] hover:text-white"
-            >
-              <Mail className="h-4 w-4 shrink-0 text-[#FF0015] group-hover:text-white" />
-              <span className="break-all">ajaykumar9113445926@gmail.com</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
-            </a>
+          <Reveal delay={150}>
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-4 px-1 sm:px-0">
+              {/* Email -> Opens Mail App */}
+              <a
+                href="mailto:ajaykumar9113445926@gmail.com?subject=Video%20Editing%20Inquiry"
+                className="tap-press group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#FF0015] hover:text-white"
+              >
+                <Mail className="h-4 w-4 shrink-0 text-[#FF0015] group-hover:text-white" />
+                <span className="break-all">ajaykumar9113445926@gmail.com</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
+              </a>
 
-            {/* WhatsApp -> Opens WhatsApp Chat */}
-            <a
-              href="https://wa.me/916201351331?text=Hi%20Ajay,%20I%20saw%20your%20portfolio%20and%20want%20to%20discuss%20an%20edit."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#25D366] hover:text-[#0D0D0D]"
-            >
-              <MessageCircle className="h-4 w-4 shrink-0 text-[#25D366] group-hover:text-[#0D0D0D]" />
-              <span>WhatsApp</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
-            </a>
+              {/* WhatsApp -> Opens WhatsApp Chat */}
+              <a
+                href="https://wa.me/916201351331?text=Hi%20Ajay,%20I%20saw%20your%20portfolio%20and%20want%20to%20discuss%20an%20edit."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tap-press group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#25D366] hover:text-[#0D0D0D]"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0 text-[#25D366] group-hover:text-[#0D0D0D]" />
+                <span>WhatsApp</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
+              </a>
 
-            {/* Phone -> Opens Dialer */}
-            <a
-              href="tel:+919876543210"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#FF0015] hover:text-white"
-            >
-              <Phone className="h-4 w-4 shrink-0 text-[#FF0015] group-hover:text-white" />
-              <span>+91 62013 51331</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
-            </a>
+              {/* Phone -> Opens Dialer */}
+              <a
+                href="tel:+916201351331"
+                className="tap-press group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] transition-all hover:bg-[#FF0015] hover:text-white"
+              >
+                <Phone className="h-4 w-4 shrink-0 text-[#FF0015] group-hover:text-white" />
+                <span>+91 62013 51331</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
+              </a>
 
-            {/* Instagram -> Opens Instagram Profile */}
-            <a
-              href="https://www.instagram.com/editedbyajay_01"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#FF0015] transition-all hover:bg-[#0D0D0D] hover:text-white"
-            >
-              <Instagram className="h-4 w-4 shrink-0 text-[#FF0015]" />
-              <span>Instagram</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
-            </a>
-          </div>
+              {/* Instagram -> Opens Instagram Profile */}
+              <a
+                href="https://www.instagram.com/editedbyajay_01"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tap-press group inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#0D0D0D] bg-white px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-extrabold text-[#0D0D0D] shadow-[4px_4px_0px_#FF0015] transition-all hover:bg-[#0D0D0D] hover:text-white"
+              >
+                <Instagram className="h-4 w-4 shrink-0 text-[#FF0015]" />
+                <span>Instagram</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70" />
+              </a>
+            </div>
+          </Reveal>
 
           <div className="mt-14 border-t-2 border-[#0D0D0D]/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-neutral-600 uppercase">
             <span>© 2026 AJAY. ALL RIGHTS RESERVED.</span>
@@ -1240,15 +1515,25 @@ export default function App() {
         </div>
       </footer>
 
+      <div className="overflow-hidden border-y-2 border-[#0D0D0D] bg-[#FF0015] py-2.5 text-white select-none">
+  <div className="flex w-max animate-marquee whitespace-nowrap font-display text-sm sm:text-base font-extrabold tracking-widest uppercase">
+    {Array.from({ length: 6 }).map((_, i) => (
+      <span key={i} className="mx-6">
+        GOT RAW FOOTAGE? LET&apos;S CUT IT &nbsp;•&nbsp; AVAILABLE FOR FREELANCE &nbsp;•&nbsp; INDIA &amp; WORLDWIDE &nbsp;•&nbsp;
+      </span>
+    ))}
+  </div>
+</div>
+
       {/* INTERACTIVE REEL / EDIT CASE STUDY MODAL */}
       {activeModalProject && (
         <div
           onClick={() => setActiveModalProject(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-4 backdrop-blur-sm"
+          className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-4 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-2xl border-2 border-[#FF0015] bg-[#121212] text-white shadow-[0_24px_60px_rgba(255,0,21,0.3)]"
+            className="modal-panel relative w-full max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-2xl border-2 border-[#FF0015] bg-[#121212] text-white shadow-[0_24px_60px_rgba(255,0,21,0.3)]"
           >
             <button
               onClick={() => setActiveModalProject(null)}
